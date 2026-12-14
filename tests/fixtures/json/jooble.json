@@ -1,0 +1,28 @@
+{
+  "totalCount": 2,
+  "jobs": [
+    {
+      "id": 41001,
+      "title": "Junior React Developer",
+      "location": "Pune, Maharashtra",
+      "snippet": "<b>Build UI</b> with React and TypeScript. Apply through the link.",
+      "salary": "₹4,00,000 - ₹7,00,000",
+      "source": "beta.example",
+      "type": "Full-time",
+      "link": "https://beta.example/jobs/12",
+      "company": "Beta Labs",
+      "updated": "2026-12-11T10:00:00Z"
+    },
+    {
+      "id": 41002,
+      "title": "QA Intern",
+      "location": "Remote",
+      "snippet": "Test web apps. Send a note to jobs@gamma.example.",
+      "source": "gamma.example",
+      "type": "Internship",
+      "link": "https://gamma.example/careers/qa-intern",
+      "company": "Gamma Studio",
+      "updated": "2026-12-12T09:15:00Z"
+    }
+  ]
+}

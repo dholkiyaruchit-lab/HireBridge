@@ -1,0 +1,28 @@
+{
+  "count": 2,
+  "results": [
+    {
+      "id": "adz-1",
+      "title": "Software Engineer Intern",
+      "company": { "display_name": "Acme Technologies" },
+      "location": { "display_name": "Ahmedabad, Gujarat" },
+      "description": "<p>Work on React and Node.</p><p>Send your resume to hr@acme.example.</p>",
+      "redirect_url": "https://acme.example/careers/adz-1",
+      "salary_min": 300000,
+      "salary_max": 480000,
+      "created": "2026-12-10T08:00:00Z",
+      "contract_type": "permanent",
+      "contract_time": "full_time"
+    },
+    {
+      "id": "adz-2",
+      "title": "Data Entry Trainee",
+      "company": { "display_name": "Beta Services" },
+      "location": { "display_name": "Pune, Maharashtra" },
+      "description": "Walk-in drive on Monday. Bring a printed resume.",
+      "redirect_url": "https://beta.example/jobs/adz-2",
+      "created": "2026-12-09T06:30:00Z",
+      "contract_type": "contract"
+    }
+  ]
+}

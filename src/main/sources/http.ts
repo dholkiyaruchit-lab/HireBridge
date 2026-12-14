@@ -3,6 +3,7 @@ import type { FetchLike } from '../ai/types'
 export type SourceErrorCode =
   | 'invalid_url'
   | 'invalid_job'
+  | 'config'
   | 'network'
   | 'timeout'
   | 'http'
