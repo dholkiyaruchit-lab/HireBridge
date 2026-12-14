@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
 import type Database from 'better-sqlite3'
+import { classifyApplyRoute } from '../matching/applyRoute'
+import { parseExperience } from '../matching/experience'
 import { SourceError } from './http'
 import type {
   ApplyMethod,
@@ -104,15 +106,6 @@ function isJobBoardHost(host: string): boolean {
   return JOB_BOARD_HOSTS.some((board) => isHostOrSubdomain(host, board))
 }
 
-function hostFromUrl(url: string | null): string | null {
-  if (!url || /^mailto:/i.test(url)) return null
-  try {
-    return new URL(url).hostname.replace(/^www\./i, '').toLowerCase()
-  } catch {
-    return null
-  }
-}
-
 function cleanDomain(value: string | null): string | null {
   if (!value) return null
   const domain = value
@@ -170,19 +163,7 @@ function inferApplyMethod(
   const explicit = asText(raw.applyMethod).toLowerCase()
   if ((APPLY_METHODS as string[]).includes(explicit)) return explicit as ApplyMethod
 
-  if (applyUrl && /^mailto:/i.test(applyUrl)) return 'email'
-
-  // A link back to the listing is not the employer's application route. If the
-  // JD names an email, prefer that; otherwise send the user to the listing.
-  const applyHost = hostFromUrl(applyUrl)
-  if (applyHost && isJobBoardHost(applyHost)) {
-    return emails.length > 0 ? 'email' : 'external'
-  }
-
-  if (applyUrl) return 'external'
-  if (emails.length > 0) return 'email'
-  if (/walk[\s-]?in/i.test(description)) return 'walk_in'
-  return 'unknown'
+  return classifyApplyRoute({ description, url: applyUrl, contacts: emails }).method
 }
 
 export function normalizeJob(raw: RawJob, sourceId: string): NormalizedJob {
@@ -199,6 +180,8 @@ export function normalizeJob(raw: RawJob, sourceId: string): NormalizedJob {
   const description = asText(raw.description)
   const emails = extractEmails(`${description} ${asText(raw.applyUrl)}`)
   const applyUrl = normalizeApplyUrl(asOptionalText(raw.applyUrl), url)
+  const experienceText = asOptionalText(raw.experienceText)
+  const parsedExperience = parseExperience(experienceText)
 
   return {
     sourceId,
@@ -208,9 +191,11 @@ export function normalizeJob(raw: RawJob, sourceId: string): NormalizedJob {
     companyDomain: deriveCompanyDomain(raw, applyUrl, url, emails),
     location: asOptionalText(raw.location),
     salaryText: asOptionalText(raw.salaryText),
-    experienceText: asOptionalText(raw.experienceText),
-    experienceMinYears: asOptionalNumber(raw.experienceMinYears),
-    experienceMaxYears: asOptionalNumber(raw.experienceMaxYears),
+    experienceText,
+    experienceMinYears:
+      asOptionalNumber(raw.experienceMinYears) ?? parsedExperience.minYears,
+    experienceMaxYears:
+      asOptionalNumber(raw.experienceMaxYears) ?? parsedExperience.maxYears,
     jobType: inferJobType(raw, title),
     applyMethod: inferApplyMethod(raw, applyUrl, description, emails),
     applyUrl,

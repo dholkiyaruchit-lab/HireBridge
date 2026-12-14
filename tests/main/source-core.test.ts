@@ -120,6 +120,23 @@ describe('normalizeJob', () => {
     })
   })
 
+  test('parses experience text into stored year bounds on insert', () => {
+    const job = normalizeJob(
+      {
+        title: 'Junior Developer',
+        company: 'Epsilon',
+        url: 'https://epsilon.example/jobs/5',
+        experienceText: '0 – 2 years'
+      },
+      'feed'
+    )
+
+    expect(job.experienceText).toBe('0 – 2 years')
+    expect(job.experienceMinYears).toBe(0)
+    expect(job.experienceMaxYears).toBe(2)
+    expect(job.applyMethod).toBe('unknown')
+  })
+
   test('classifies external, walk-in, and unknown routes', () => {
     const external = normalizeJob(
       {

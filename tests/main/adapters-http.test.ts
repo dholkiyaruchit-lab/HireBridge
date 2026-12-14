@@ -52,7 +52,9 @@ describe('adzuna adapter', () => {
       company: 'Acme Technologies',
       location: 'Ahmedabad, Gujarat',
       jobType: 'internship',
-      applyMethod: 'external',
+      // The JD names hr@acme.example, so Task 15's classifier prefers email
+      // over Adzuna's redirect link.
+      applyMethod: 'email',
       url: 'https://acme.example/careers/adz-1',
       companyDomain: 'acme.example',
       postedAt: '2026-12-10T08:00:00Z'
