@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { openDatabase } from '../../src/main/db/database'
 import { registerRouter } from '../../src/main/ipc/router'
 import { createMemorySecretStore } from '../../src/main/secrets/secretStore'
@@ -64,6 +64,46 @@ describe('typed ipc router', () => {
     expect(await router.handle('secrets:has', { key: 'gmail.appPassword' })).toEqual({ has: false })
 
     expect('secrets:get' in ipcContracts).toBe(false)
+  })
+
+  test('wires sources and saved searches through the scheduler interface', async () => {
+    database = openDatabase(':memory:')
+    const runSearch = vi.fn(async () => ({ inserted: 2, skipped: 1, errors: [] }))
+    const router = registerRouter(database, createMemorySecretStore(), {
+      scheduler: { runSearch }
+    })
+
+    const source = (await router.handle('sources:upsert', {
+      id: 'fake',
+      source: 'fake',
+      type: 'discover',
+      enabled: true,
+      config: {}
+    })) as { id: string; health: string }
+    expect(source).toMatchObject({ id: 'fake', enabled: true, health: 'healthy' })
+    expect(await router.handle('sources:list', {})).toEqual([source])
+
+    const search = (await router.handle('savedSearches:upsert', {
+      name: 'React fresher jobs',
+      sourceId: 'fake',
+      query: { keywords: 'react', location: 'Ahmedabad' },
+      refreshMinutes: 60
+    })) as { id: number }
+    expect(await router.handle('savedSearches:list', {})).toEqual([search])
+
+    expect(
+      await router.handle('sources:runSearch', { savedSearchId: search.id })
+    ).toEqual({ inserted: 2, skipped: 1, errors: [] })
+    expect(await router.handle('savedSearches:run', { id: search.id })).toEqual({
+      inserted: 2,
+      skipped: 1,
+      errors: []
+    })
+    expect(runSearch).toHaveBeenCalledTimes(2)
+    expect(runSearch).toHaveBeenCalledWith(search.id)
+
+    await router.handle('savedSearches:remove', { id: search.id })
+    expect(await router.handle('savedSearches:list', {})).toEqual([])
   })
 
   test('rejects unimplemented channels cleanly', async () => {

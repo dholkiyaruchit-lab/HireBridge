@@ -10,9 +10,16 @@ import {
 } from '../../shared/ipc'
 import { getProfile, upsertProfile } from '../db/repositories/profile'
 import { importResume } from '../db/repositories/resumes'
+import {
+  listSavedSearches,
+  removeSavedSearch,
+  upsertSavedSearch
+} from '../db/repositories/savedSearches'
 import { getSetting, setSetting } from '../db/repositories/settings'
+import { listSources, upsertSource } from '../db/repositories/sources'
 import { createSmtpTransport } from '../mailer/smtp'
 import { parseResumeFile } from '../resumes/parse'
+import type { Scheduler } from '../scheduler/scheduler'
 import type { SecretStore } from '../secrets/secretStore'
 
 export type IpcErrorCode =
@@ -50,6 +57,8 @@ export interface RouterDeps {
   pickResumeFile?: () => Promise<string | null>
   /** Injected Gmail check; production uses a real SMTP verify. */
   verifyGmail?: (input: { user: string; appPassword: string }) => Promise<void>
+  /** Scheduler used by `sources:runSearch` and `savedSearches:run`. */
+  scheduler?: Pick<Scheduler, 'runSearch'>
 }
 
 export interface IpcRouter {
@@ -67,6 +76,13 @@ export function registerRouter(
   secrets: SecretStore,
   deps: RouterDeps = {}
 ): IpcRouter {
+  async function runSavedSearch(savedSearchId: number) {
+    if (!deps.scheduler) {
+      throw new IpcError('not_implemented', 'Scheduler is not wired yet.')
+    }
+    return deps.scheduler.runSearch(savedSearchId)
+  }
+
   const handlers: Partial<Record<IpcChannel, IpcHandler>> = {
     'app:info': () =>
       deps.appInfo ?? { name: APP_NAME, version: '0.0.0', platform: process.platform },
@@ -113,6 +129,22 @@ export function registerRouter(
         makeDefault: input.makeDefault ?? true
       })
     },
+
+    'sources:list': () => listSources(db),
+    'sources:upsert': (payload) =>
+      upsertSource(db, payload as IpcRequest<'sources:upsert'>),
+    'sources:runSearch': async (payload) =>
+      runSavedSearch((payload as IpcRequest<'sources:runSearch'>).savedSearchId),
+
+    'savedSearches:list': () => listSavedSearches(db),
+    'savedSearches:upsert': (payload) =>
+      upsertSavedSearch(db, payload as IpcRequest<'savedSearches:upsert'>),
+    'savedSearches:remove': (payload) => {
+      removeSavedSearch(db, (payload as IpcRequest<'savedSearches:remove'>).id)
+      return { ok: true }
+    },
+    'savedSearches:run': async (payload) =>
+      runSavedSearch((payload as IpcRequest<'savedSearches:run'>).id),
 
     'wizard:gmailTest': async (payload) => {
       const { user, appPassword } = payload as IpcRequest<'wizard:gmailTest'>
