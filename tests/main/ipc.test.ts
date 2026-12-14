@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
 import { openDatabase } from '../../src/main/db/database'
 import { registerRouter } from '../../src/main/ipc/router'
@@ -69,6 +70,62 @@ describe('typed ipc router', () => {
     const { router } = makeRouter()
     await expect(router.handle('emails:generate', { jobId: 1, resumeId: 1 })).rejects.toMatchObject({
       code: 'not_implemented'
+    })
+  })
+
+  test('imports a picked resume and runs the injected gmail check', async () => {
+    database = openDatabase(':memory:')
+    const secrets = createMemorySecretStore()
+    const checked: { user: string; appPassword: string }[] = []
+
+    const router = registerRouter(database, secrets, {
+      appInfo: { name: 'Outreach', version: '0.1.0', platform: 'win32' },
+      pickResumeFile: async () =>
+        join(process.cwd(), 'tests', 'fixtures', 'resumes', 'sample.docx'),
+      verifyGmail: async (input) => {
+        checked.push(input)
+        if (input.appPassword === 'bad') throw new Error('535 authentication failed')
+      }
+    })
+
+    const resume = (await router.handle('resumes:import', { makeDefault: true })) as {
+      name: string
+      filePath: string
+      isDefault: boolean
+    }
+    expect(resume).toMatchObject({ name: 'sample', isDefault: true })
+    expect(resume.filePath).toMatch(/sample\.docx$/)
+
+    const count = database.prepare('SELECT COUNT(*) AS total FROM resumes').get() as {
+      total: number
+    }
+    expect(count.total).toBe(1)
+
+    expect(
+      await router.handle('wizard:gmailTest', {
+        user: 'me@gmail.com',
+        appPassword: 'abcd efgh ijkl mnop'
+      })
+    ).toEqual({ ok: true, message: 'Gmail connection works.' })
+
+    expect(
+      await router.handle('wizard:gmailTest', {
+        user: 'me@gmail.com',
+        appPassword: 'bad'
+      })
+    ).toMatchObject({ ok: false, message: expect.stringContaining('535') })
+
+    expect(checked).toHaveLength(2)
+  })
+
+  test('reports a cancelled resume picker without throwing a generic error', async () => {
+    database = openDatabase(':memory:')
+    const router = registerRouter(database, createMemorySecretStore(), {
+      pickResumeFile: async () => null
+    })
+
+    await expect(router.handle('resumes:import', {})).rejects.toMatchObject({
+      code: 'cancelled'
     })
   })
 })

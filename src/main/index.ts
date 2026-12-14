@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type Database from 'better-sqlite3'
@@ -88,7 +88,19 @@ if (!hasLock) {
     database = openDatabase(join(storageRoot, 'outreach.sqlite'))
     const secrets = createKeytarSecretStore()
     const router = registerRouter(database, secrets, {
-      appInfo: { name: APP_NAME, version: app.getVersion(), platform: process.platform }
+      appInfo: { name: APP_NAME, version: app.getVersion(), platform: process.platform },
+      pickResumeFile: async () => {
+        const options: Electron.OpenDialogOptions = {
+          title: 'Choose a resume',
+          properties: ['openFile'],
+          filters: [{ name: 'Resume', extensions: ['pdf', 'docx', 'txt', 'md'] }]
+        }
+        const result = mainWindow
+          ? await dialog.showOpenDialog(mainWindow, options)
+          : await dialog.showOpenDialog(options)
+        const [filePath] = result.filePaths
+        return result.canceled || !filePath ? null : filePath
+      }
     })
     ipcMain.handle(IPC_INVOKE_CHANNEL, (_event, channel: unknown, payload: unknown) => {
       if (typeof channel !== 'string') {
