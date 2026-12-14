@@ -1,6 +1,9 @@
 import { AIError, type AIProvider, type FetchLike } from './types'
 import { createOpenAIProvider } from './providers/openai'
 import { createOpenRouterProvider } from './providers/openrouter'
+import { createAnthropicProvider } from './providers/anthropic'
+import { createGeminiProvider } from './providers/gemini'
+import { createOllamaProvider } from './providers/ollama'
 
 export type AIProviderId = 'openai' | 'anthropic' | 'gemini' | 'openrouter' | 'ollama'
 
@@ -30,6 +33,24 @@ export function createAIProvider(
     case 'openrouter':
       return createOpenRouterProvider({
         apiKey: config.apiKey ?? '',
+        model: config.model,
+        baseUrl: config.baseUrl,
+        fetchFn: deps.fetchFn
+      })
+    case 'anthropic':
+      return createAnthropicProvider({
+        apiKey: config.apiKey ?? '',
+        model: config.model,
+        fetchFn: deps.fetchFn
+      })
+    case 'gemini':
+      return createGeminiProvider({
+        apiKey: config.apiKey ?? '',
+        model: config.model,
+        fetchFn: deps.fetchFn
+      })
+    case 'ollama':
+      return createOllamaProvider({
         model: config.model,
         baseUrl: config.baseUrl,
         fetchFn: deps.fetchFn
