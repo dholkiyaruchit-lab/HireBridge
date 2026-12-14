@@ -1,0 +1,2 @@
+export const APP_NAME = 'Outreach'
+export const APP_ID = 'com.outreach.app'
