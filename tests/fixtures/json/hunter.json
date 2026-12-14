@@ -1,0 +1,39 @@
+{
+  "data": {
+    "domain": "acme.com",
+    "emails": [
+      {
+        "value": "founder@acme.com",
+        "type": "personal",
+        "confidence": 72,
+        "first_name": "Faye",
+        "last_name": "Under",
+        "position": "Founder"
+      },
+      {
+        "value": "hr@acme.com",
+        "type": "personal",
+        "confidence": 98,
+        "first_name": "Hana",
+        "last_name": "Rao",
+        "position": "Head of People"
+      },
+      {
+        "value": "noreply@acme.com",
+        "type": "personal",
+        "confidence": 100,
+        "first_name": "",
+        "last_name": "",
+        "position": ""
+      },
+      {
+        "value": "careers@acme.com",
+        "type": "personal",
+        "confidence": 91,
+        "first_name": "Cara",
+        "last_name": "Reed",
+        "position": "Recruiter"
+      }
+    ]
+  }
+}
