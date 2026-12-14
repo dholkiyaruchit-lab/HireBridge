@@ -7,20 +7,20 @@ import {
   shouldEnableAutoUpdate
 } from '../../src/main/storage/paths'
 
-const execDir = join('C:', 'Apps', 'Outreach')
+const execDir = join('C:', 'Apps', 'HireBridge')
 const appDataDir = join('C:', 'Users', 'me', 'AppData', 'Roaming')
 
 describe('resolveStorageRoot', () => {
   test('dev mode stores data under appData', () => {
     expect(
       resolveStorageRoot({ isPackaged: false, portableMarkerExists: false, execDir, appDataDir })
-    ).toBe(join(appDataDir, 'Outreach'))
+    ).toBe(join(appDataDir, 'HireBridge'))
   })
 
   test('packaged installer stores data under appData', () => {
     expect(
       resolveStorageRoot({ isPackaged: true, portableMarkerExists: false, execDir, appDataDir })
-    ).toBe(join(appDataDir, 'Outreach'))
+    ).toBe(join(appDataDir, 'HireBridge'))
   })
 
   test('portable marker stores data next to the executable', () => {
@@ -57,7 +57,7 @@ describe('shouldEnableAutoUpdate', () => {
 
 describe('storage subdirectories', () => {
   test('logs and browser profile live under the storage root', () => {
-    const root = join('D:', 'Outreach', 'data')
+    const root = join('D:', 'HireBridge', 'data')
     expect(resolveLogDir(root)).toBe(join(root, 'logs'))
     expect(resolveBrowserProfileDir(root)).toBe(join(root, 'browser-profile'))
   })

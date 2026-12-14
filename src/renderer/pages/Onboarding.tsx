@@ -30,7 +30,7 @@ const STEP_COPY: Record<WizardStepKey, { title: string; description: string }> =
   ai: {
     title: 'Add an AI key',
     description:
-      'Optional. A key lets Outreach write tailored application emails and suggest projects. Bring your own key — there is no shared server.'
+      'Optional. A key lets HireBridge write tailored application emails and suggest projects. Bring your own key — there is no shared server.'
   },
   gmail: {
     title: 'Connect Gmail',
@@ -168,7 +168,7 @@ export default function Onboarding({
             O
           </div>
           <div>
-            <div className="text-sm font-semibold leading-tight">Outreach</div>
+            <div className="text-sm font-semibold leading-tight">HireBridge</div>
             <div className="text-xs text-slate-500">Set up in under two minutes</div>
           </div>
         </div>

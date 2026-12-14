@@ -43,9 +43,9 @@ describe('database', () => {
   })
 
   test('migrations are idempotent on a file database', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'outreach-db-'))
+    const dir = mkdtempSync(join(tmpdir(), 'hirebridge-db-'))
     try {
-      const file = join(dir, 'outreach.sqlite')
+      const file = join(dir, 'hirebridge.sqlite')
       const first = openDatabase(file)
       first.close()
       const second = openDatabase(file)

@@ -7,7 +7,7 @@
   block or rate-limit automated traffic, and may show bot challenges
   (CAPTCHAs, "are you a robot?" walls). **You are responsible for how you use
   these adapters and for complying with each site's terms.**
-- Scrapers run anonymously — Outreach never asks for your platform passwords
+- Scrapers run anonymously — HireBridge never asks for your platform passwords
   and never tries to bypass a challenge for you. If a site shows a bot wall,
   the run pauses in a `challenged` state; completing the check in your own
   browser is your decision.
@@ -22,7 +22,7 @@
 - Application emails are sent from **your own Gmail account**. Sending bulk
   or poorly-targeted email can damage your sender reputation, trigger spam
   filters, or get your account restricted by Google.
-- Outreach defaults to a conservative cap (30 sends/day, 50 max — Gmail's own
+- HireBridge defaults to a conservative cap (30 sends/day, 50 max — Gmail's own
   free-account limit is roughly 500/day) and blocks duplicate sends to the
   same contact about the same job for 7 days. Keep it that way: personalize
   every email (the generator is a starting draft, not a blast tool), review
@@ -41,7 +41,7 @@
 
 ## No guarantees
 
-Outreach surfaces public postings and helps you apply; it cannot guarantee
+HireBridge surfaces public postings and helps you apply; it cannot guarantee
 that a posting is genuine, current, or that any employer will respond.
 Always verify company details and posting links before applying or sharing
 personal documents.

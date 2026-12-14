@@ -24,7 +24,7 @@ export function createLogger(options: {
   mirrorToConsole?: boolean
 }): Logger {
   mkdirSync(options.logDir, { recursive: true })
-  const filePath = join(options.logDir, 'outreach.log')
+  const filePath = join(options.logDir, 'hirebridge.log')
   const mirror = options.mirrorToConsole !== false
 
   function write(level: Level, message: string, meta?: LogMeta): void {

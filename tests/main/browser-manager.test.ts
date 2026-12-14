@@ -60,7 +60,7 @@ describe('browser manager launch', () => {
     const attempts: LaunchContextOptions[] = []
     const launchContext = fakeFactory(context, attempts)
     const manager = createBrowserManager({
-      profileDir: 'C:\\fake\\outreach-profile',
+      profileDir: 'C:\\fake\\hirebridge-profile',
       launchContext
     })
 
@@ -72,7 +72,7 @@ describe('browser manager launch', () => {
     expect(launchContext).toHaveBeenCalledTimes(1)
     expect(manager.launchCount).toBe(1)
     expect(attempts[0]).toMatchObject({
-      profileDir: 'C:\\fake\\outreach-profile',
+      profileDir: 'C:\\fake\\hirebridge-profile',
       headed: false,
       channel: 'chrome'
     })
@@ -90,7 +90,7 @@ describe('browser manager launch', () => {
       return context
     })
     const manager = createBrowserManager({
-      profileDir: 'C:\\fake\\outreach-profile',
+      profileDir: 'C:\\fake\\hirebridge-profile',
       launchContext
     })
 
@@ -104,7 +104,7 @@ describe('browser manager launch', () => {
     const context = new FakeContext()
     const launchContext = fakeFactory(context, [])
     const manager = createBrowserManager({
-      profileDir: 'C:\\fake\\outreach-profile',
+      profileDir: 'C:\\fake\\hirebridge-profile',
       launchContext
     })
 
@@ -121,7 +121,7 @@ describe('browser manager launch', () => {
 describe('browser manager challenge statemachine', () => {
   test('requestChallenge exposes a 10-minute deadline and resolveChallenge restores healthy', () => {
     const manager = createBrowserManager({
-      profileDir: 'C:\\fake\\outreach-profile',
+      profileDir: 'C:\\fake\\hirebridge-profile',
       launchContext: fakeFactory(new FakeContext(), []),
       now: () => 2_000_000
     })
@@ -151,7 +151,7 @@ describe('browser manager challenge statemachine', () => {
     const context = new FakeContext()
     context.challenge = true
     const manager = createBrowserManager({
-      profileDir: 'C:\\fake\\outreach-profile',
+      profileDir: 'C:\\fake\\hirebridge-profile',
       launchContext: fakeFactory(context, []),
       challengeTimeoutMs: 60_000,
       pollIntervalMs: 5
@@ -178,7 +178,7 @@ describe('browser manager challenge statemachine', () => {
     const context = new FakeContext()
     context.challenge = true
     const manager = createBrowserManager({
-      profileDir: 'C:\\fake\\outreach-profile',
+      profileDir: 'C:\\fake\\hirebridge-profile',
       launchContext: fakeFactory(context, []),
       challengeTimeoutMs: 30,
       pollIntervalMs: 5

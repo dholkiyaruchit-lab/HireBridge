@@ -35,7 +35,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: outreach-windows
+          name: hirebridge-windows
           path: |
             release/*.exe
             release/*.zip

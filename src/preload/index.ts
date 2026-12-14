@@ -8,4 +8,4 @@ const api = {
 
 contextBridge.exposeInMainWorld('api', api)
 
-export type OutreachApi = typeof api
+export type HireBridgeApi = typeof api

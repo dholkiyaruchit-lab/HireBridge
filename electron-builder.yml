@@ -1,6 +1,6 @@
-appId: com.outreach.app
-productName: Outreach
-copyright: Copyright © 2026 Outreach contributors
+appId: com.hirebridge.app
+productName: HireBridge
+copyright: Copyright © 2026 HireBridge contributors
 
 directories:
   output: release
@@ -28,12 +28,12 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Outreach
+  shortcutName: HireBridge
 
 # TODO: point owner/repo at the real GitHub repository before the first
 # public release so electron-updater checks the right releases.
 publish:
   provider: github
-  owner: outreach-app
-  repo: outreach
+  owner: hirebridge-app
+  repo: hirebridge
   releaseType: release

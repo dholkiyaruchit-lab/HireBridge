@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in Outreach is broken
+about: Something in HireBridge is broken
 title: "[Bug] "
 labels: bug
 assignees: ""
@@ -22,7 +22,7 @@ assignees: ""
 
 ## Environment
 
-- Outreach version (installer / portable):
+- HireBridge version (installer / portable):
 - Windows version:
 - Source involved (if applicable):
 

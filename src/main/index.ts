@@ -91,7 +91,7 @@ if (!hasLock) {
     logger = createLogger({ logDir: resolveLogDir(storageRoot) })
     logger.info('app starting', { name: APP_NAME, storageRoot })
 
-    database = openDatabase(join(storageRoot, 'outreach.sqlite'))
+    database = openDatabase(join(storageRoot, 'hirebridge.sqlite'))
     const secrets = createKeytarSecretStore()
     const router = registerRouter(database, secrets, {
       appInfo: { name: APP_NAME, version: app.getVersion(), platform: process.platform },

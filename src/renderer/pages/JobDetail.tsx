@@ -266,7 +266,7 @@ export default function JobDetail({
         {job.applyMethod === 'email' && (
           <div className="mt-3 space-y-3">
             <p className="text-sm leading-relaxed text-slate-600">
-              You can apply by email from Outreach. We will draft a tailored email for you to
+              You can apply by email from HireBridge. We will draft a tailored email for you to
               review before sending.
             </p>
             {contacts[0] && (
@@ -279,7 +279,7 @@ export default function JobDetail({
 
         {job.applyMethod === 'external' && (
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            This role applies on the company portal. Outreach opens the application link in your
+            This role applies on the company portal. HireBridge opens the application link in your
             browser and you complete the form there.
           </p>
         )}
@@ -347,7 +347,7 @@ export default function JobDetail({
               Mark this job as applied in your tracker?
             </p>
             <p className="mt-1 text-sm text-amber-800">
-              Only confirm if you have already submitted the application outside Outreach.
+              Only confirm if you have already submitted the application outside HireBridge.
             </p>
             <div className="mt-3 flex gap-2">
               <button

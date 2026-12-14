@@ -5,7 +5,7 @@ import { join } from 'node:path'
 /**
  * Builds the portable zip artifact:
  * 1. electron-builder unpacked app dir (release/win-unpacked)
- * 2. drop `portable.marker` next to Outreach.exe so the app stores data in
+ * 2. drop `portable.marker` next to HireBridge.exe so the app stores data in
  *    `data\` beside the executable (and never auto-updates)
  * 3. zip the folder with Windows' built-in tar
  */
@@ -19,7 +19,7 @@ writeFileSync(join(unpackedDir, 'portable.marker'), '')
 console.log('Added portable.marker next to the executable.')
 
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-const zipPath = join(root, 'release', `Outreach-${version}-portable.zip`)
+const zipPath = join(root, 'release', `HireBridge-${version}-portable.zip`)
 rmSync(zipPath, { force: true })
 
 console.log(`Creating ${zipPath} …`)

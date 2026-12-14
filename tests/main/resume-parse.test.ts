@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe('parseResumeFile', () => {
   test('parses plain text resumes', async () => {
-    tempDir = mkdtempSync(join(tmpdir(), 'outreach-resume-'))
+    tempDir = mkdtempSync(join(tmpdir(), 'hirebridge-resume-'))
     const file = join(tempDir, 'resume.txt')
     writeFileSync(
       file,

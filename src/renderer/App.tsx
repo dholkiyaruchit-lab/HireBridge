@@ -9,7 +9,7 @@ export default function App(): React.JSX.Element {
             O
           </div>
           <div>
-            <div className="text-sm font-semibold leading-tight">Outreach</div>
+            <div className="text-sm font-semibold leading-tight">HireBridge</div>
             <div className="text-xs text-slate-500">Fresher job search</div>
           </div>
         </div>

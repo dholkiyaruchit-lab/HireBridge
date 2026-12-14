@@ -1,4 +1,4 @@
-# Contributing to Outreach
+# Contributing to HireBridge
 
 Thanks for helping build a local-first job-hunting tool for freshers. This guide covers setup, project conventions, and how to add a job source.
 

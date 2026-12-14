@@ -1,9 +1,9 @@
 {
-  "name": "outreach",
+  "name": "hirebridge",
   "version": "0.1.0",
   "description": "Local-first job hunting desktop app for freshers",
   "main": "./out/main/index.js",
-  "author": "Outreach contributors",
+  "author": "HireBridge contributors",
   "license": "MIT",
   "private": true,
   "engines": {

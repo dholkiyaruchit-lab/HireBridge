@@ -8,13 +8,13 @@ export interface StorageRootOptions {
 }
 
 /**
- * Installer builds keep data in %APPDATA%\Outreach. Portable builds ship with
+ * Installer builds keep data in %APPDATA%\HireBridge. Portable builds ship with
  * a `portable.marker` next to the executable and keep every byte in `data\`
  * beside it, so the folder can move on a USB stick without touching appData.
  */
 export function resolveStorageRoot(options: StorageRootOptions): string {
   if (options.portableMarkerExists) return join(options.execDir, 'data')
-  return join(options.appDataDir, 'Outreach')
+  return join(options.appDataDir, 'HireBridge')
 }
 
 export function resolveLogDir(storageRoot: string): string {

@@ -20,7 +20,7 @@ function makeRouter() {
   database = openDatabase(':memory:')
   const secrets = createMemorySecretStore()
   const router = registerRouter(database, secrets, {
-    appInfo: { name: 'Outreach', version: '0.1.0', platform: 'win32' }
+    appInfo: { name: 'HireBridge', version: '0.1.0', platform: 'win32' }
   })
   return { router, database, secrets }
 }
@@ -44,7 +44,7 @@ describe('typed ipc router', () => {
   test('returns a typed response for app:info', async () => {
     const { router } = makeRouter()
     const info = await router.handle('app:info', {})
-    expect(info).toEqual({ name: 'Outreach', version: '0.1.0', platform: 'win32' })
+    expect(info).toEqual({ name: 'HireBridge', version: '0.1.0', platform: 'win32' })
     expect(ipcContracts['app:info'].response.parse(info)).toEqual(info)
   })
 
@@ -420,7 +420,7 @@ describe('typed ipc router', () => {
     const checked: { user: string; appPassword: string }[] = []
 
     const router = registerRouter(database, secrets, {
-      appInfo: { name: 'Outreach', version: '0.1.0', platform: 'win32' },
+      appInfo: { name: 'HireBridge', version: '0.1.0', platform: 'win32' },
       pickResumeFile: async () =>
         join(process.cwd(), 'tests', 'fixtures', 'resumes', 'sample.docx'),
       verifyGmail: async (input) => {

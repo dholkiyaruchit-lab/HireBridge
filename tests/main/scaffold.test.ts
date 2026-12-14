@@ -6,9 +6,9 @@ import { APP_ID, APP_NAME } from '../../src/shared/constants'
 import { createLogger } from '../../src/main/logging/logger'
 
 describe('app identity', () => {
-  test('uses the Outreach name and id', () => {
-    expect(APP_NAME).toBe('Outreach')
-    expect(APP_ID).toBe('com.outreach.app')
+  test('uses the HireBridge name and id', () => {
+    expect(APP_NAME).toBe('HireBridge')
+    expect(APP_ID).toBe('com.hirebridge.app')
   })
 })
 
@@ -20,13 +20,13 @@ describe('logger', () => {
   })
 
   test('writes levelled lines with metadata to its file', () => {
-    logDir = mkdtempSync(join(tmpdir(), 'outreach-log-'))
+    logDir = mkdtempSync(join(tmpdir(), 'hirebridge-log-'))
     const logger = createLogger({ logDir, mirrorToConsole: false })
 
     logger.info('hello', { jobId: 7 })
     logger.warn('careful')
 
-    const content = readFileSync(join(logDir, 'outreach.log'), 'utf8')
+    const content = readFileSync(join(logDir, 'hirebridge.log'), 'utf8')
     expect(content).toContain('INFO hello')
     expect(content).toContain('"jobId":7')
     expect(content).toContain('WARN careful')

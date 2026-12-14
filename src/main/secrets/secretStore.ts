@@ -31,7 +31,7 @@ export function createMemorySecretStore(
  * binding (an N-API drop-in for the archived keytar package). The service
  * name is the namespace; each secret key is the account name.
  */
-export function createKeytarSecretStore(service = 'outreach'): SecretStore {
+export function createKeytarSecretStore(service = 'hirebridge'): SecretStore {
   type EntryInstance = {
     getPassword(): string | null
     setPassword(value: string): void
