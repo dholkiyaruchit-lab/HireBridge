@@ -40,7 +40,10 @@ const JOB_BOARD_HOSTS = [
   'taleo.net',
   'icims.com',
   'smartrecruiters.com',
-  'bamboohr.com'
+  'bamboohr.com',
+  'remotive.com',
+  'remoteok.com',
+  'himalayas.app'
 ]
 
 const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi
@@ -101,6 +104,15 @@ function isJobBoardHost(host: string): boolean {
   return JOB_BOARD_HOSTS.some((board) => isHostOrSubdomain(host, board))
 }
 
+function hostFromUrl(url: string | null): string | null {
+  if (!url || /^mailto:/i.test(url)) return null
+  try {
+    return new URL(url).hostname.replace(/^www\./i, '').toLowerCase()
+  } catch {
+    return null
+  }
+}
+
 function cleanDomain(value: string | null): string | null {
   if (!value) return null
   const domain = value
@@ -159,6 +171,14 @@ function inferApplyMethod(
   if ((APPLY_METHODS as string[]).includes(explicit)) return explicit as ApplyMethod
 
   if (applyUrl && /^mailto:/i.test(applyUrl)) return 'email'
+
+  // A link back to the listing is not the employer's application route. If the
+  // JD names an email, prefer that; otherwise send the user to the listing.
+  const applyHost = hostFromUrl(applyUrl)
+  if (applyHost && isJobBoardHost(applyHost)) {
+    return emails.length > 0 ? 'email' : 'external'
+  }
+
   if (applyUrl) return 'external'
   if (emails.length > 0) return 'email'
   if (/walk[\s-]?in/i.test(description)) return 'walk_in'

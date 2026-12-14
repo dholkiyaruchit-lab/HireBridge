@@ -35,6 +35,63 @@ export function inferJobType(
   return 'job'
 }
 
+/** Remote boards only mark a role as an internship when the title says so. */
+export function inferJobTypeFromTitle(title: string): JobType {
+  return /\bintern(?:ship)?\b/i.test(title) ? 'internship' : 'job'
+}
+
+export function remoteLocation(
+  restrictions: string[] | string | null | undefined
+): string {
+  const values = Array.isArray(restrictions)
+    ? restrictions
+    : restrictions
+      ? [restrictions]
+      : []
+  const cleaned = values
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0 && !/^worldwide$/i.test(value))
+  return cleaned.length > 0 ? `Remote (${cleaned.join(', ')})` : 'Remote'
+}
+
+const PERIOD_LABELS: Record<string, string> = {
+  annual: 'per year',
+  yearly: 'per year',
+  year: 'per year',
+  monthly: 'per month',
+  month: 'per month',
+  hourly: 'per hour',
+  hour: 'per hour',
+  daily: 'per day',
+  day: 'per day'
+}
+
+export function formatSalaryRange(
+  min: number | null | undefined,
+  max: number | null | undefined,
+  currency = 'USD',
+  period = 'annual'
+): string | null {
+  const validMin = typeof min === 'number' && Number.isFinite(min) && min > 0 ? min : null
+  const validMax = typeof max === 'number' && Number.isFinite(max) && max > 0 ? max : null
+  if (validMin === null && validMax === null) return null
+
+  const code = /^[A-Z]{3}$/.test(currency) ? currency : 'USD'
+  const locale = code === 'INR' ? 'en-IN' : 'en-US'
+  const format = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: code,
+    maximumFractionDigits: 0
+  })
+  const label = PERIOD_LABELS[period.toLowerCase()] ?? 'per year'
+
+  if (validMin !== null && validMax !== null && validMin !== validMax) {
+    return `${format.format(validMin)} – ${format.format(validMax)} ${label}`
+  }
+  const single = validMin ?? validMax
+  return single === null ? null : `${format.format(single)} ${label}`
+}
+
 /** Maps raw board items, dropping individual malformed rows instead of failing a run. */
 export function mapNormalizedJobs<T>(
   items: T[],

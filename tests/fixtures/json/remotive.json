@@ -1,0 +1,31 @@
+{
+  "job-count": 2,
+  "jobs": [
+    {
+      "id": 1680495,
+      "url": "https://remotive.com/remote-jobs/software-dev/frontend-engineering-intern-1680495",
+      "title": "Frontend Engineering Intern",
+      "company_name": "Acme Remote",
+      "category": "Software Development",
+      "tags": ["react", "typescript"],
+      "job_type": "internship",
+      "publication_date": "2026-12-11T20:18:13",
+      "candidate_required_location": "India",
+      "salary": "₹25,000/month",
+      "description": "<p>Build React screens with TypeScript.</p><p>Send your resume to careers@acme.example.</p>"
+    },
+    {
+      "id": 2091171,
+      "url": "https://remotive.com/remote-jobs/software-dev/react-developer-2091171",
+      "title": "React Developer",
+      "company_name": "Beta Remote",
+      "category": "Software Development",
+      "tags": ["react"],
+      "job_type": "full_time",
+      "publication_date": "2026-12-11T00:45:48",
+      "candidate_required_location": "Worldwide",
+      "salary": "",
+      "description": "<p>Ship features in a small remote team.</p>"
+    }
+  ]
+}

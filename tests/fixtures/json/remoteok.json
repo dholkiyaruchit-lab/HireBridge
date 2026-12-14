@@ -1,0 +1,36 @@
+[
+  {
+    "last_updated": 1797261622,
+    "legal": "API Terms of Service: link back to Remote OK."
+  },
+  {
+    "slug": "remote-junior-frontend-engineer-acme-1138907",
+    "id": "1138907",
+    "epoch": 1797126016,
+    "date": "2026-12-13T01:40:16+00:00",
+    "company": "Acme",
+    "position": "Junior Frontend Engineer",
+    "tags": ["react", "typescript"],
+    "description": "<p>Build UI with React.</p>",
+    "location": "US Only",
+    "salary_min": 120000,
+    "salary_max": 160000,
+    "apply_url": "https://remoteok.com/remote-jobs/remote-junior-frontend-engineer-acme-1138907",
+    "url": "https://remoteok.com/remote-jobs/remote-junior-frontend-engineer-acme-1138907"
+  },
+  {
+    "slug": "remote-marketing-associate-gamma-1138906",
+    "id": "1138906",
+    "epoch": 1797124808,
+    "date": "2026-12-12T03:20:08+00:00",
+    "company": "Gamma",
+    "position": "Marketing Associate",
+    "tags": ["marketing"],
+    "description": "<p>We offer internship opportunities and full-time roles.</p>",
+    "location": "Worldwide",
+    "salary_min": 0,
+    "salary_max": 0,
+    "apply_url": "https://remoteok.com/remote-jobs/remote-marketing-associate-gamma-1138906",
+    "url": "https://remoteok.com/remote-jobs/remote-marketing-associate-gamma-1138906"
+  }
+]

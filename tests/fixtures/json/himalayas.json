@@ -1,0 +1,41 @@
+{
+  "updatedAt": 1797260930,
+  "offset": 0,
+  "limit": 2,
+  "jobs": [
+    {
+      "title": "Software Engineer Intern",
+      "excerpt": "Work on internal tools with a small team.",
+      "companyName": "Acme Himalayas",
+      "companySlug": "acme-himalayas",
+      "employmentType": "Full Time",
+      "minSalary": 25000,
+      "maxSalary": 35000,
+      "salaryPeriod": "monthly",
+      "currency": "INR",
+      "locationRestrictions": ["India"],
+      "categories": ["Software-Engineer"],
+      "description": "<p>Build internal tools.</p><p>Email jobs@acme.example to apply.</p>",
+      "pubDate": 1797260930,
+      "applicationLink": "https://himalayas.app/companies/acme-himalayas/jobs/software-engineer-intern",
+      "guid": "https://himalayas.app/companies/acme-himalayas/jobs/software-engineer-intern"
+    },
+    {
+      "title": "Marketing Associate",
+      "excerpt": "Help the growth team.",
+      "companyName": "Gamma Himalayas",
+      "companySlug": "gamma-himalayas",
+      "employmentType": "Full Time",
+      "minSalary": 40000,
+      "maxSalary": 50000,
+      "salaryPeriod": "annual",
+      "currency": "USD",
+      "locationRestrictions": [],
+      "categories": ["Marketing"],
+      "description": "<p>This is not an internship.</p>",
+      "pubDate": 1797260873,
+      "applicationLink": "https://himalayas.app/companies/gamma-himalayas/jobs/marketing-associate",
+      "guid": "https://himalayas.app/companies/gamma-himalayas/jobs/marketing-associate"
+    }
+  ]
+}
