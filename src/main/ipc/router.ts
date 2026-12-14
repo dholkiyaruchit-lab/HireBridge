@@ -8,7 +8,12 @@ import {
   type IpcRequest,
   type IpcResponse
 } from '../../shared/ipc'
+import { detectAtsProfile, scoreResume } from '../ats/engine'
 import { getProfile, upsertProfile } from '../db/repositories/profile'
+import {
+  getLatestAtsReport,
+  saveAtsReport
+} from '../db/repositories/ats'
 import {
   getJobDetail,
   markHidden,
@@ -16,6 +21,8 @@ import {
   queryJobs
 } from '../db/repositories/jobs'
 import {
+  getDefaultResume,
+  getResume,
   importResume,
   listResumes,
   removeResume,
@@ -94,6 +101,62 @@ export function registerRouter(
     return deps.scheduler.runSearch(savedSearchId)
   }
 
+  function runAts(input: {
+    jdText: string
+    resumeId?: number
+    jobId?: number
+    profile?: IpcRequest<'ats:scoreResume'>['profile']
+  }) {
+    const resume =
+      input.resumeId !== undefined
+        ? (() => {
+            const found = getResume(db, input.resumeId)
+            if (!found) throw new Error(`Resume not found: ${input.resumeId}`)
+            return found
+          })()
+        : getDefaultResume(db)
+
+    const job =
+      input.jobId !== undefined
+        ? (db
+            .prepare(
+              'SELECT id, description, url, apply_url FROM jobs WHERE id = ?'
+            )
+            .get(input.jobId) as
+            | { id: number; description: string; url: string; apply_url: string | null }
+            | undefined)
+        : null
+    if (input.jobId !== undefined && !job) {
+      throw new Error(`Job not found: ${input.jobId}`)
+    }
+
+    const profile =
+      input.profile ??
+      (job ? detectAtsProfile(job.apply_url ?? job.url) : undefined)
+
+    if (resume && job) {
+      const cached = getLatestAtsReport(db, resume.id, job.id)
+      if (cached) return { ...cached.result, cached: true }
+      const report = scoreResume({
+        resumeText: resume.text,
+        jdText: input.jdText,
+        profile
+      })
+      return saveAtsReport(db, {
+        ...report,
+        resumeId: resume.id,
+        jobId: job.id,
+        jdText: input.jdText
+      }).result
+    }
+
+    return scoreResume({
+      resumeText: resume?.text ?? '',
+      jdText: input.jdText,
+      profile
+    })
+  }
+
   const handlers: Partial<Record<IpcChannel, IpcHandler>> = {
     'app:info': () =>
       deps.appInfo ?? { name: APP_NAME, version: '0.0.0', platform: process.platform },
@@ -167,6 +230,17 @@ export function registerRouter(
       const { id, hidden } = payload as IpcRequest<'jobs:hide'>
       markHidden(db, id, hidden)
       return { ok: true }
+    },
+
+    'ats:scoreResume': (payload) =>
+      runAts(payload as IpcRequest<'ats:scoreResume'>),
+    'ats:reportForJob': (payload) => {
+      const { jobId, resumeId, profile } = payload as IpcRequest<'ats:reportForJob'>
+      const job = db
+        .prepare('SELECT description FROM jobs WHERE id = ?')
+        .get(jobId) as { description: string } | undefined
+      if (!job) throw new Error(`Job not found: ${jobId}`)
+      return runAts({ jdText: job.description, jobId, resumeId, profile })
     },
 
     'sources:list': () => listSources(db),

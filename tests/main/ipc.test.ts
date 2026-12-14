@@ -156,6 +156,54 @@ describe('typed ipc router', () => {
     })
   })
 
+  test('wires ats score and report-for-job channels with caching', async () => {
+    database = openDatabase(':memory:')
+    const db = database
+    importResume(db, {
+      name: 'strong',
+      filePath: 'strong.pdf',
+      text: 'Skills\nReact TypeScript Git\nEducation\nB.Tech\nProjects\nBuilt apps increased speed by 40%\nCertifications\nAWS'
+    })
+    const job = normalizeJob(
+      {
+        title: 'React Developer',
+        company: 'Acme',
+        url: 'https://boards.greenhouse.io/acme/jobs/1',
+        applyUrl: 'https://boards.greenhouse.io/acme/jobs/1/apply',
+        description: 'React developer with TypeScript and Git.'
+      },
+      'greenhouse'
+    )
+    insertNormalizedJobs(db, 'greenhouse', [job])
+    const jobId = (
+      db.prepare('SELECT id FROM jobs WHERE url = ?').get(job.url) as { id: number }
+    ).id
+
+    const router = registerRouter(db, createMemorySecretStore())
+
+    const first = (await router.handle('ats:reportForJob', { jobId })) as {
+      score: number
+      profile: string
+      profileLabel: string
+      cached: boolean
+    }
+    expect(first.profile).toBe('greenhouse')
+    expect(first.profileLabel).toBe('Greenhouse')
+    expect(first.cached).toBe(false)
+    expect(first.score).toBeGreaterThan(0)
+
+    const second = (await router.handle('ats:reportForJob', { jobId })) as {
+      cached: boolean
+    }
+    expect(second.cached).toBe(true)
+
+    const pasted = (await router.handle('ats:scoreResume', {
+      jdText: 'React role',
+      profile: 'lever'
+    })) as { profile: string }
+    expect(pasted.profile).toBe('lever')
+  })
+
   test('rejects unimplemented channels cleanly', async () => {
     const { router } = makeRouter()
     await expect(router.handle('emails:generate', { jobId: 1, resumeId: 1 })).rejects.toMatchObject({
