@@ -1,7 +1,9 @@
 import { app, BrowserWindow, shell } from 'electron'
-import { join } from 'node:path'
+import { existsSync, mkdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { APP_ID, APP_NAME } from '../shared/constants'
 import { createLogger, type Logger } from './logging/logger'
+import { resolveLogDir, resolveStorageRoot } from './storage/paths'
 
 let logger: Logger | undefined
 let mainWindow: BrowserWindow | null = null
@@ -65,8 +67,18 @@ if (!hasLock) {
 
   void app.whenReady().then(() => {
     app.setAppUserModelId(APP_ID)
-    logger = createLogger({ logDir: join(app.getPath('userData'), 'logs') })
-    logger.info('app starting', { name: APP_NAME })
+
+    const execDir = dirname(process.execPath)
+    const storageRoot = resolveStorageRoot({
+      isPackaged: app.isPackaged,
+      portableMarkerExists: existsSync(join(execDir, 'portable.marker')),
+      execDir,
+      appDataDir: app.getPath('appData')
+    })
+    mkdirSync(storageRoot, { recursive: true })
+
+    logger = createLogger({ logDir: resolveLogDir(storageRoot) })
+    logger.info('app starting', { name: APP_NAME, storageRoot })
 
     process.on('uncaughtException', (error) => {
       logger?.error('uncaught exception', { message: error.message, stack: error.stack })

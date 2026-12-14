@@ -1,0 +1,48 @@
+import { join } from 'node:path'
+import { describe, expect, test } from 'vitest'
+import {
+  resolveBrowserProfileDir,
+  resolveLogDir,
+  resolveStorageRoot
+} from '../../src/main/storage/paths'
+
+const execDir = join('C:', 'Apps', 'Outreach')
+const appDataDir = join('C:', 'Users', 'me', 'AppData', 'Roaming')
+
+describe('resolveStorageRoot', () => {
+  test('dev mode stores data under appData', () => {
+    expect(
+      resolveStorageRoot({ isPackaged: false, portableMarkerExists: false, execDir, appDataDir })
+    ).toBe(join(appDataDir, 'Outreach'))
+  })
+
+  test('packaged installer stores data under appData', () => {
+    expect(
+      resolveStorageRoot({ isPackaged: true, portableMarkerExists: false, execDir, appDataDir })
+    ).toBe(join(appDataDir, 'Outreach'))
+  })
+
+  test('portable marker stores data next to the executable', () => {
+    expect(
+      resolveStorageRoot({ isPackaged: true, portableMarkerExists: true, execDir, appDataDir })
+    ).toBe(join(execDir, 'data'))
+  })
+
+  test('portable mode never resolves into appData', () => {
+    const root = resolveStorageRoot({
+      isPackaged: true,
+      portableMarkerExists: true,
+      execDir,
+      appDataDir
+    })
+    expect(root.startsWith(appDataDir)).toBe(false)
+  })
+})
+
+describe('storage subdirectories', () => {
+  test('logs and browser profile live under the storage root', () => {
+    const root = join('D:', 'Outreach', 'data')
+    expect(resolveLogDir(root)).toBe(join(root, 'logs'))
+    expect(resolveBrowserProfileDir(root)).toBe(join(root, 'browser-profile'))
+  })
+})
