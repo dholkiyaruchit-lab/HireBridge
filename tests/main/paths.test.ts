@@ -3,7 +3,8 @@ import { describe, expect, test } from 'vitest'
 import {
   resolveBrowserProfileDir,
   resolveLogDir,
-  resolveStorageRoot
+  resolveStorageRoot,
+  shouldEnableAutoUpdate
 } from '../../src/main/storage/paths'
 
 const execDir = join('C:', 'Apps', 'Outreach')
@@ -36,6 +37,21 @@ describe('resolveStorageRoot', () => {
       appDataDir
     })
     expect(root.startsWith(appDataDir)).toBe(false)
+  })
+})
+
+describe('shouldEnableAutoUpdate', () => {
+  test('enabled only for packaged installer builds', () => {
+    expect(shouldEnableAutoUpdate({ portable: false, isPackaged: true })).toBe(true)
+  })
+
+  test('never enabled for portable builds', () => {
+    expect(shouldEnableAutoUpdate({ portable: true, isPackaged: true })).toBe(false)
+    expect(shouldEnableAutoUpdate({ portable: true, isPackaged: false })).toBe(false)
+  })
+
+  test('never enabled in dev/unpackaged runs', () => {
+    expect(shouldEnableAutoUpdate({ portable: false, isPackaged: false })).toBe(false)
   })
 })
 

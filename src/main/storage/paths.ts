@@ -24,3 +24,17 @@ export function resolveLogDir(storageRoot: string): string {
 export function resolveBrowserProfileDir(storageRoot: string): string {
   return join(storageRoot, 'browser-profile')
 }
+
+export interface AutoUpdateOptions {
+  portable: boolean
+  isPackaged: boolean
+}
+
+/**
+ * Auto-update runs only for packaged installer builds. Portable builds keep
+ * data beside the executable and must never self-update; dev runs are
+ * unpackaged and electron-updater would fail there.
+ */
+export function shouldEnableAutoUpdate(options: AutoUpdateOptions): boolean {
+  return options.isPackaged && !options.portable
+}

@@ -15,12 +15,14 @@
     "start": "electron-vite preview",
     "prestart": "electron-rebuild -f -w better-sqlite3",
     "build": "electron-vite build",
+    "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "rebuild:node": "npm rebuild better-sqlite3",
     "rebuild:electron": "electron-rebuild -f -w better-sqlite3",
-    "dist": "npm run build && electron-builder --win"
+    "dist": "npm run build && electron-builder --win nsis && node scripts/package-portable.mjs",
+    "dist:portable": "node scripts/package-portable.mjs"
   },
   "dependencies": {
     "@napi-rs/keyring": "^2.1.3",

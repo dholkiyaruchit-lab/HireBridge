@@ -1,0 +1,39 @@
+appId: com.outreach.app
+productName: Outreach
+copyright: Copyright © 2026 Outreach contributors
+
+directories:
+  output: release
+
+files:
+  - out/main/**
+  - out/preload/**
+  - out/renderer/**
+  - package.json
+
+asar: true
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"
+  - "**/node_modules/@napi-rs/keyring/**"
+  - "**/node_modules/patchright-core/**"
+
+win:
+  target:
+    - nsis
+  artifactName: ${productName}-Setup-${version}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Outreach
+
+# TODO: point owner/repo at the real GitHub repository before the first
+# public release so electron-updater checks the right releases.
+publish:
+  provider: github
+  owner: outreach-app
+  repo: outreach
+  releaseType: release

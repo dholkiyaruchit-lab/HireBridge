@@ -3,11 +3,16 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type Database from 'better-sqlite3'
 import { APP_ID, APP_NAME, IPC_INVOKE_CHANNEL } from '../shared/constants'
+import { autoUpdater } from 'electron-updater'
 import { openDatabase } from './db/database'
 import { registerRouter } from './ipc/router'
 import { createLogger, type Logger } from './logging/logger'
 import { createKeytarSecretStore } from './secrets/secretStore'
-import { resolveLogDir, resolveStorageRoot } from './storage/paths'
+import {
+  resolveLogDir,
+  resolveStorageRoot,
+  shouldEnableAutoUpdate
+} from './storage/paths'
 
 let logger: Logger | undefined
 let database: Database.Database | undefined
@@ -74,9 +79,10 @@ if (!hasLock) {
     app.setAppUserModelId(APP_ID)
 
     const execDir = dirname(process.execPath)
+    const portable = existsSync(join(execDir, 'portable.marker'))
     const storageRoot = resolveStorageRoot({
       isPackaged: app.isPackaged,
-      portableMarkerExists: existsSync(join(execDir, 'portable.marker')),
+      portableMarkerExists: portable,
       execDir,
       appDataDir: app.getPath('appData')
     })
@@ -114,6 +120,23 @@ if (!hasLock) {
     })
 
     createWindow()
+
+    if (shouldEnableAutoUpdate({ portable, isPackaged: app.isPackaged })) {
+      autoUpdater.autoDownload = true
+      autoUpdater.on('update-downloaded', () => {
+        logger?.info('update downloaded; installing on quit')
+      })
+      autoUpdater.on('error', (error) => {
+        logger?.warn('auto-update check failed', { message: error.message })
+      })
+      void autoUpdater.checkForUpdates().catch((error: unknown) => {
+        logger?.warn('auto-update check failed', {
+          message: error instanceof Error ? error.message : String(error)
+        })
+      })
+    } else {
+      logger.info('auto-update disabled', { portable, isPackaged: app.isPackaged })
+    }
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow()
