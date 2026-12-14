@@ -9,7 +9,18 @@ import {
   type IpcResponse
 } from '../../shared/ipc'
 import { getProfile, upsertProfile } from '../db/repositories/profile'
-import { importResume } from '../db/repositories/resumes'
+import {
+  getJobDetail,
+  markHidden,
+  markSaved,
+  queryJobs
+} from '../db/repositories/jobs'
+import {
+  importResume,
+  listResumes,
+  removeResume,
+  setDefaultResume
+} from '../db/repositories/resumes'
 import {
   listSavedSearches,
   removeSavedSearch,
@@ -128,6 +139,34 @@ export function registerRouter(
         text,
         makeDefault: input.makeDefault ?? true
       })
+    },
+
+    'resumes:list': () => listResumes(db),
+    'resumes:remove': (payload) => {
+      removeResume(db, (payload as IpcRequest<'resumes:remove'>).id)
+      return { ok: true }
+    },
+    'resumes:setDefault': (payload) => {
+      setDefaultResume(db, (payload as IpcRequest<'resumes:setDefault'>).id)
+      return { ok: true }
+    },
+
+    'jobs:query': (payload) => queryJobs(db, payload as IpcRequest<'jobs:query'>),
+    'jobs:get': (payload) => {
+      const { id } = payload as IpcRequest<'jobs:get'>
+      const job = getJobDetail(db, id)
+      if (!job) throw new Error(`Job not found: ${id}`)
+      return job
+    },
+    'jobs:save': (payload) => {
+      const { id, saved } = payload as IpcRequest<'jobs:save'>
+      markSaved(db, id, saved)
+      return { ok: true }
+    },
+    'jobs:hide': (payload) => {
+      const { id, hidden } = payload as IpcRequest<'jobs:hide'>
+      markHidden(db, id, hidden)
+      return { ok: true }
     },
 
     'sources:list': () => listSources(db),

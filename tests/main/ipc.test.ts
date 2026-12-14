@@ -1,6 +1,8 @@
 import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { openDatabase } from '../../src/main/db/database'
+import { importResume } from '../../src/main/db/repositories/resumes'
+import { insertNormalizedJobs, normalizeJob } from '../../src/main/sources/normalize'
 import { registerRouter } from '../../src/main/ipc/router'
 import { createMemorySecretStore } from '../../src/main/secrets/secretStore'
 import { ipcContracts } from '../../src/shared/ipc'
@@ -104,6 +106,54 @@ describe('typed ipc router', () => {
 
     await router.handle('savedSearches:remove', { id: search.id })
     expect(await router.handle('savedSearches:list', {})).toEqual([])
+  })
+
+  test('wires jobs and resumes channels', async () => {
+    database = openDatabase(':memory:')
+    const db = database
+    const resume = importResume(db, {
+      name: 'strong',
+      filePath: 'strong.pdf',
+      text: 'Skills\nReact TypeScript Git\nEducation\nB.Tech\nProjects\nBuilt apps\nCertifications\nAWS'
+    })
+    const job = normalizeJob(
+      {
+        title: 'React Developer',
+        company: 'Acme',
+        location: 'Pune',
+        url: 'https://acme.example/jobs/1',
+        description: 'React developer with TypeScript and Git.'
+      },
+      'adzuna'
+    )
+    insertNormalizedJobs(db, 'adzuna', [job])
+    const jobId = (
+      db.prepare('SELECT id FROM jobs WHERE url = ?').get(job.url) as { id: number }
+    ).id
+
+    const router = registerRouter(db, createMemorySecretStore())
+    expect(await router.handle('resumes:list', {})).toMatchObject([{ id: resume.id }])
+
+    const jobs = (await router.handle('jobs:query', {})) as Array<{
+      id: number
+      title: string
+      matchScore: number | null
+    }>
+    expect(jobs).toHaveLength(1)
+    expect(jobs[0]?.title).toBe('React Developer')
+    expect(typeof jobs[0]?.matchScore).toBe('number')
+
+    await router.handle('jobs:save', { id: jobId, saved: true })
+    const detail = (await router.handle('jobs:get', { id: jobId })) as {
+      savedAt: string | null
+    }
+    expect(detail.savedAt).not.toBeNull()
+
+    await router.handle('jobs:hide', { id: jobId, hidden: true })
+    expect(await router.handle('jobs:query', {})).toEqual([])
+    expect(await router.handle('resumes:setDefault', { id: resume.id })).toEqual({
+      ok: true
+    })
   })
 
   test('rejects unimplemented channels cleanly', async () => {
