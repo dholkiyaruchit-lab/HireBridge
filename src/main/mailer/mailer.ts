@@ -53,6 +53,9 @@ export interface MailerSendInput {
 
 export interface MailerSendOptions {
   jobId?: number
+  contactId?: number
+  applicationId?: number
+  resumeId?: number
 }
 
 export interface Mailer {
@@ -112,18 +115,28 @@ export function createMailer(config: MailerConfig): Mailer {
       sentAt: string | null
       error: string | null
     },
-    jobId: number | null
+    related: {
+      jobId: number | null
+      contactId?: number
+      applicationId?: number
+      resumeId?: number
+    }
   ): number {
     const result = db
       .prepare(
-        `INSERT INTO emails (job_id, to_email, subject, body, status, message_id, sent_at, error)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO emails (
+           job_id, application_id, contact_id, to_email, subject, body,
+           attached_resume_id, status, message_id, sent_at, error
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
-        jobId,
+        related.jobId,
+        related.applicationId ?? null,
+        related.contactId ?? null,
         input.to,
         input.subject,
         input.body,
+        related.resumeId ?? null,
         values.status,
         values.messageId,
         values.sentAt,
@@ -180,6 +193,12 @@ export function createMailer(config: MailerConfig): Mailer {
     async send(input, opts = {}) {
       const now = Date.now()
       const jobId = opts.jobId ?? null
+      const related = {
+        jobId,
+        contactId: opts.contactId,
+        applicationId: opts.applicationId,
+        resumeId: opts.resumeId
+      }
 
       assertWithinDailyCap(now)
       assertNotDuplicate(input.to, jobId, now)
@@ -202,7 +221,7 @@ export function createMailer(config: MailerConfig): Mailer {
         const emailId = record(
           input,
           { status: 'sent', messageId, sentAt, error: null },
-          jobId
+          related
         )
         if (emailId <= 0) throw new Error('Failed to record the sent email')
         return { messageId }
@@ -216,7 +235,7 @@ export function createMailer(config: MailerConfig): Mailer {
         record(
           input,
           { status: 'failed', messageId: null, sentAt: null, error: describeError(error) },
-          jobId
+          related
         )
         throw new MailerError(
           'send_failed',

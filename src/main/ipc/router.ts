@@ -8,7 +8,11 @@ import {
   type IpcRequest,
   type IpcResponse
 } from '../../shared/ipc'
+import { createAIProvider, type AIProviderConfig, type AIProviderId } from '../ai/registry'
+import type { AIProvider } from '../ai/types'
 import { detectAtsProfile, scoreResume } from '../ats/engine'
+import { generateEmail } from '../emails/generator'
+import { createMailer, type MailTransport } from '../mailer/mailer'
 import { getProfile, upsertProfile } from '../db/repositories/profile'
 import {
   getLatestAtsReport,
@@ -77,6 +81,10 @@ export interface RouterDeps {
   verifyGmail?: (input: { user: string; appPassword: string }) => Promise<void>
   /** Scheduler used by `sources:runSearch` and `savedSearches:run`. */
   scheduler?: Pick<Scheduler, 'runSearch'>
+  /** Builds the BYOK provider for `emails:generate` (tests inject a fake). */
+  aiProviderFactory?: (config: AIProviderConfig) => AIProvider
+  /** Mail transport for `emails:send` (tests inject a fake). */
+  mailTransport?: MailTransport
 }
 
 export interface IpcRouter {
@@ -155,6 +163,29 @@ export function registerRouter(
       jdText: input.jdText,
       profile
     })
+  }
+
+  const DEFAULT_AI_MODELS: Record<AIProviderId, string> = {
+    openai: 'gpt-4o-mini',
+    openrouter: 'openai/gpt-4o-mini',
+    anthropic: 'claude-3-5-sonnet-20241022',
+    gemini: 'gemini-1.5-flash',
+    ollama: 'llama3.1'
+  }
+
+  async function providerForGenerate(): Promise<AIProvider> {
+    const rawProvider = getSetting(db, 'ai.provider') ?? 'openai'
+    const provider = (
+      ['openai', 'openrouter', 'anthropic', 'gemini', 'ollama'].includes(rawProvider)
+        ? rawProvider
+        : 'openai'
+    ) as AIProviderId
+    const model = getSetting(db, 'ai.model')?.trim() || DEFAULT_AI_MODELS[provider]
+    const baseUrl = getSetting(db, 'ai.baseUrl')?.trim() || undefined
+    const apiKey =
+      provider === 'ollama' ? undefined : ((await secrets.get('ai.apiKey')) ?? undefined)
+    const factory = deps.aiProviderFactory ?? createAIProvider
+    return factory({ provider, apiKey, model, baseUrl })
   }
 
   const handlers: Partial<Record<IpcChannel, IpcHandler>> = {
@@ -241,6 +272,129 @@ export function registerRouter(
         .get(jobId) as { description: string } | undefined
       if (!job) throw new Error(`Job not found: ${jobId}`)
       return runAts({ jdText: job.description, jobId, resumeId, profile })
+    },
+
+    'emails:generate': async (payload) => {
+      const { jobId, resumeId, contactId, basis, tone, length } =
+        payload as IpcRequest<'emails:generate'>
+      const job = db
+        .prepare('SELECT title, company, description FROM jobs WHERE id = ?')
+        .get(jobId) as
+        | { title: string; company: string; description: string }
+        | undefined
+      if (!job) throw new Error(`Job not found: ${jobId}`)
+
+      const resume = getResume(db, resumeId)
+      if (!resume) throw new Error(`Resume not found: ${resumeId}`)
+
+      if (contactId !== undefined) {
+        const contact = db
+          .prepare('SELECT id FROM contacts WHERE id = ? AND job_id = ?')
+          .get(contactId, jobId)
+        if (!contact) throw new Error(`Contact not found: ${contactId}`)
+      }
+
+      const provider = await providerForGenerate()
+      return generateEmail({
+        provider,
+        jdText: job.description,
+        resumeText: resume.text,
+        profile: getProfile(db),
+        jobTitle: job.title,
+        company: job.company,
+        basis,
+        tone,
+        length
+      })
+    },
+
+    'emails:send': async (payload) => {
+      const { to, subject, body, jobId, contactId, resumeId, applicationId } =
+        payload as IpcRequest<'emails:send'>
+      const user = getSetting(db, 'email.user')?.trim()
+      if (!user) {
+        throw new Error(
+          'Gmail address is missing. Add it in Settings, then test the connection again.'
+        )
+      }
+
+      let attachmentPath: string | undefined
+      if (resumeId !== undefined) {
+        const resume = getResume(db, resumeId)
+        if (!resume) throw new Error(`Resume not found: ${resumeId}`)
+        attachmentPath = resume.filePath
+      }
+
+      const mailer = createMailer({
+        db,
+        user,
+        getAppPassword: async () => {
+          const value = await secrets.get('gmail.appPassword')
+          return value ?? null
+        },
+        transport: deps.mailTransport
+      })
+      const { messageId } = await mailer.send(
+        { to, subject, body, attachmentPath },
+        { jobId, contactId, applicationId, resumeId }
+      )
+
+      const row = db
+        .prepare(
+          'SELECT id FROM emails WHERE message_id = ? ORDER BY id DESC LIMIT 1'
+        )
+        .get(messageId) as { id: number } | undefined
+
+      if (jobId !== undefined) {
+        db.prepare(
+          `INSERT INTO applications (job_id, status) VALUES (?, 'applied')
+           ON CONFLICT (job_id) DO NOTHING`
+        ).run(jobId)
+      }
+
+      return { emailId: row ? Number(row.id) : 0, messageId }
+    },
+
+    'emails:list': (payload) => {
+      const { jobId, applicationId } = payload as IpcRequest<'emails:list'>
+      const clauses: string[] = []
+      const params: unknown[] = []
+      if (jobId !== undefined) {
+        clauses.push('job_id = ?')
+        params.push(jobId)
+      }
+      if (applicationId !== undefined) {
+        clauses.push('application_id = ?')
+        params.push(applicationId)
+      }
+      const where = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : ''
+      const rows = db
+        .prepare(
+          `SELECT id, job_id, to_email, subject, body, status, message_id, sent_at, error
+           FROM emails ${where} ORDER BY created_at DESC, id DESC`
+        )
+        .all(...params) as Array<{
+        id: number
+        job_id: number | null
+        to_email: string
+        subject: string
+        body: string
+        status: 'draft' | 'sent' | 'failed'
+        message_id: string | null
+        sent_at: string | null
+        error: string | null
+      }>
+      return rows.map((row) => ({
+        id: row.id,
+        jobId: row.job_id,
+        toEmail: row.to_email,
+        subject: row.subject,
+        body: row.body,
+        status: row.status,
+        messageId: row.message_id,
+        sentAt: row.sent_at,
+        error: row.error
+      }))
     },
 
     'sources:list': () => listSources(db),

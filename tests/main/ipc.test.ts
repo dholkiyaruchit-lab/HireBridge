@@ -1,7 +1,9 @@
 import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { openDatabase } from '../../src/main/db/database'
+import { setSetting } from '../../src/main/db/repositories/settings'
 import { importResume } from '../../src/main/db/repositories/resumes'
+import type { MailTransport } from '../../src/main/mailer/smtp'
 import { insertNormalizedJobs, normalizeJob } from '../../src/main/sources/normalize'
 import { registerRouter } from '../../src/main/ipc/router'
 import { createMemorySecretStore } from '../../src/main/secrets/secretStore'
@@ -204,9 +206,119 @@ describe('typed ipc router', () => {
     expect(pasted.profile).toBe('lever')
   })
 
+  test('wires emails generate, send, and list with injected AI and mail transport', async () => {
+    database = openDatabase(':memory:')
+    const db = database
+    const resume = importResume(db, {
+      name: 'strong',
+      filePath: 'C:\\resumes\\strong.pdf',
+      text: 'B.Tech graduate. Built a React dashboard project.'
+    })
+    const job = normalizeJob(
+      {
+        title: 'React Developer',
+        company: 'Acme',
+        url: 'https://acme.example/jobs/1',
+        description: 'React TypeScript role at Acme.'
+      },
+      'adzuna'
+    )
+    insertNormalizedJobs(db, 'adzuna', [job])
+    const jobId = (
+      db.prepare('SELECT id FROM jobs WHERE url = ?').get(job.url) as { id: number }
+    ).id
+    const contactId = Number(
+      db
+        .prepare(
+          `INSERT INTO contacts (job_id, email, source, confidence)
+           VALUES (?, 'hr@acme.example', 'jd', 0.95)`
+        )
+        .run(jobId).lastInsertRowid
+    )
+
+    setSetting(db, 'ai.provider', 'openai')
+    setSetting(db, 'ai.model', 'gpt-test')
+    setSetting(db, 'email.user', 'me@gmail.com')
+
+    const secrets = createMemorySecretStore()
+    await secrets.set('ai.apiKey', 'sk-test')
+    await secrets.set('gmail.appPassword', 'abcd efgh ijkl mnop')
+
+    const prompts: string[] = []
+    const fakeProvider = {
+      id: 'fake',
+      chat: vi.fn(async (messages: Array<{ content: string }>) => {
+        prompts.push(messages.map((message) => message.content).join('\n'))
+        return JSON.stringify({
+          subject: 'Application for React Developer',
+          body: 'Dear Acme team, please consider me.'
+        })
+      })
+    }
+    const sentOptions: unknown[] = []
+    const mailTransport: MailTransport = {
+      verify: vi.fn(async () => undefined),
+      sendMail: vi.fn(async (options) => {
+        sentOptions.push(options)
+        return { messageId: 'msg-1' }
+      })
+    }
+
+    const router = registerRouter(db, secrets, {
+      aiProviderFactory: () => fakeProvider,
+      mailTransport
+    })
+
+    const draft = (await router.handle('emails:generate', {
+      jobId,
+      resumeId: resume.id,
+      contactId,
+      basis: 'hybrid',
+      tone: 'formal',
+      length: 'standard'
+    })) as { subject: string; body: string }
+    expect(draft.subject).toBe('Application for React Developer')
+    expect(prompts[0]).toContain('React Developer')
+    expect(prompts[0]).toContain('Acme')
+
+    const sent = (await router.handle('emails:send', {
+      to: 'hr@acme.example',
+      subject: draft.subject,
+      body: draft.body,
+      jobId,
+      contactId,
+      resumeId: resume.id
+    })) as { emailId: number; messageId: string }
+    expect(sent.messageId).toBe('msg-1')
+    expect(sent.emailId).toBeGreaterThan(0)
+    expect(sentOptions[0]).toMatchObject({
+      from: 'me@gmail.com',
+      to: 'hr@acme.example',
+      attachments: [{ filename: 'strong.pdf', path: 'C:\\resumes\\strong.pdf' }]
+    })
+
+    const listed = (await router.handle('emails:list', { jobId })) as Array<{
+      status: string
+      messageId: string | null
+    }>
+    expect(listed).toHaveLength(1)
+    expect(listed[0]).toMatchObject({ status: 'sent', messageId: 'msg-1' })
+
+    const emailRow = db
+      .prepare('SELECT contact_id, attached_resume_id FROM emails WHERE id = ?')
+      .get(sent.emailId) as { contact_id: number; attached_resume_id: number }
+    expect(emailRow.contact_id).toBe(contactId)
+    expect(emailRow.attached_resume_id).toBe(resume.id)
+
+    const application = db
+      .prepare('SELECT status FROM applications WHERE job_id = ?')
+      .get(jobId) as { status: string } | undefined
+    expect(application?.status).toBe('applied')
+  })
+
   test('rejects unimplemented channels cleanly', async () => {
     const { router } = makeRouter()
-    await expect(router.handle('emails:generate', { jobId: 1, resumeId: 1 })).rejects.toMatchObject({
+    await expect(router.handle('projects:suggest', { jobId: 1 })).rejects.toMatchObject({
       code: 'not_implemented'
     })
   })
