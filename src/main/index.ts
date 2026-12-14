@@ -1,11 +1,16 @@
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { APP_ID, APP_NAME } from '../shared/constants'
+import type Database from 'better-sqlite3'
+import { APP_ID, APP_NAME, IPC_INVOKE_CHANNEL } from '../shared/constants'
+import { openDatabase } from './db/database'
+import { registerRouter } from './ipc/router'
 import { createLogger, type Logger } from './logging/logger'
+import { createKeytarSecretStore } from './secrets/secretStore'
 import { resolveLogDir, resolveStorageRoot } from './storage/paths'
 
 let logger: Logger | undefined
+let database: Database.Database | undefined
 let mainWindow: BrowserWindow | null = null
 
 function openExternal(url: string): void {
@@ -80,6 +85,18 @@ if (!hasLock) {
     logger = createLogger({ logDir: resolveLogDir(storageRoot) })
     logger.info('app starting', { name: APP_NAME, storageRoot })
 
+    database = openDatabase(join(storageRoot, 'outreach.sqlite'))
+    const secrets = createKeytarSecretStore()
+    const router = registerRouter(database, secrets, {
+      appInfo: { name: APP_NAME, version: app.getVersion(), platform: process.platform }
+    })
+    ipcMain.handle(IPC_INVOKE_CHANNEL, (_event, channel: unknown, payload: unknown) => {
+      if (typeof channel !== 'string') {
+        return Promise.reject(new Error('IPC channel must be a string'))
+      }
+      return router.handle(channel, payload)
+    })
+
     process.on('uncaughtException', (error) => {
       logger?.error('uncaught exception', { message: error.message, stack: error.stack })
     })
@@ -93,5 +110,10 @@ if (!hasLock) {
 
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit()
+  })
+
+  app.on('will-quit', () => {
+    database?.close()
+    database = undefined
   })
 }
