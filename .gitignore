@@ -1,0 +1,10 @@
+node_modules/
+out/
+dist/
+release/
+coverage/
+.superpowers/
+data/
+*.log
+*.tsbuildinfo
+.DS_Store
