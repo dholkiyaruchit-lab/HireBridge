@@ -12,6 +12,11 @@ import { createAIProvider, type AIProviderConfig, type AIProviderId } from '../a
 import type { AIProvider } from '../ai/types'
 import { detectAtsProfile, scoreResume } from '../ats/engine'
 import { generateEmail } from '../emails/generator'
+import {
+  listProjectIdeas,
+  saveProjectIdeas
+} from '../db/repositories/projects'
+import { suggestProjects } from '../projects/suggest'
 import { createMailer, type MailTransport } from '../mailer/mailer'
 import { getProfile, upsertProfile } from '../db/repositories/profile'
 import {
@@ -410,6 +415,40 @@ export function registerRouter(
       const { id, ...patch } = payload as IpcRequest<'applications:update'>
       return updateApplication(db, id, patch)
     },
+
+    'projects:suggest': async (payload) => {
+      const { jobId, resumeId } = payload as IpcRequest<'projects:suggest'>
+      const job = db
+        .prepare('SELECT title, company, description FROM jobs WHERE id = ?')
+        .get(jobId) as
+        | { title: string; company: string; description: string }
+        | undefined
+      if (!job) throw new Error(`Job not found: ${jobId}`)
+
+      const resume =
+        resumeId !== undefined
+          ? (() => {
+              const found = getResume(db, resumeId)
+              if (!found) throw new Error(`Resume not found: ${resumeId}`)
+              return found
+            })()
+          : getDefaultResume(db)
+      if (!resume) {
+        throw new Error('Add a resume before generating project ideas.')
+      }
+
+      const provider = await providerForGenerate()
+      const ideas = await suggestProjects({
+        provider,
+        jobTitle: job.title,
+        company: job.company,
+        jdText: job.description,
+        resumeText: resume.text
+      })
+      return saveProjectIdeas(db, jobId, ideas, resume.id)
+    },
+    'projects:list': (payload) =>
+      listProjectIdeas(db, (payload as IpcRequest<'projects:list'>).jobId),
 
     'sources:list': () => listSources(db),
     'sources:upsert': (payload) =>

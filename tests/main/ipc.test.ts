@@ -353,9 +353,63 @@ describe('typed ipc router', () => {
     expect(await router.handle('applications:list', { status: 'interview' })).toHaveLength(1)
   })
 
+  test('wires projects suggest and list with an injected provider', async () => {
+    database = openDatabase(':memory:')
+    const db = database
+    const resume = importResume(db, {
+      name: 'strong',
+      filePath: 'strong.pdf',
+      text: 'Built a React dashboard. Skills: React, TypeScript.'
+    })
+    const job = normalizeJob(
+      {
+        title: 'Frontend Developer',
+        company: 'Acme',
+        url: 'https://acme.example/jobs/projects',
+        description: 'Frontend role with React and TypeScript.'
+      },
+      'adzuna'
+    )
+    insertNormalizedJobs(db, 'adzuna', [job])
+    const jobId = (
+      db.prepare('SELECT id FROM jobs WHERE url = ?').get(job.url) as { id: number }
+    ).id
+
+    const fakeProvider = {
+      id: 'fake',
+      chat: vi.fn(async () =>
+        JSON.stringify([
+          {
+            title: 'Task Board App',
+            summary: 'A small Kanban board.',
+            stack: ['React'],
+            features: ['Drag and drop'],
+            resumeBullets: ['Built a Kanban board with React.']
+          }
+        ])
+      )
+    }
+    const router = registerRouter(db, createMemorySecretStore(), {
+      aiProviderFactory: () => fakeProvider
+    })
+
+    const suggested = (await router.handle('projects:suggest', { jobId })) as Array<{
+      id?: number
+      title: string
+    }>
+    expect(suggested).toHaveLength(1)
+    expect(suggested[0]?.title).toBe('Task Board App')
+    expect(typeof suggested[0]?.id).toBe('number')
+
+    const listed = (await router.handle('projects:list', { jobId })) as Array<{
+      title: string
+    }>
+    expect(listed.map((idea) => idea.title)).toEqual(['Task Board App'])
+  })
+
   test('rejects unimplemented channels cleanly', async () => {
     const { router } = makeRouter()
-    await expect(router.handle('projects:suggest', { jobId: 1 })).rejects.toMatchObject({
+    await expect(router.handle('contacts:find', { jobId: 1 })).rejects.toMatchObject({
       code: 'not_implemented'
     })
   })

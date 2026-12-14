@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { AtsResult, Job, Resume } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
 import AtsScore from '../components/AtsScore'
+import ProjectIdeas from '../components/ProjectIdeas'
 
 type AtsProfileId = AtsResult['profile']
 type Mode = 'paste' | 'job'
@@ -316,6 +317,9 @@ export default function Ats(): React.JSX.Element {
               </p>
             )}
           </div>
+          {mode === 'job' && selectedJobId !== null && (
+            <ProjectIdeas jobId={selectedJobId} />
+          )}
         </>
       )}
     </section>

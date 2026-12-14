@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Application, Contact, Job } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
+import ProjectIdeas from '../components/ProjectIdeas'
 import StatusBadge from '../components/StatusBadge'
 
 const TYPE_LABELS: Record<Job['jobType'], string> = {
@@ -395,6 +396,8 @@ export default function JobDetail({
           </ul>
         </div>
       )}
+
+      <ProjectIdeas jobId={job.id} />
 
       <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
         <h2 className="text-base font-semibold text-ink">Job description</h2>
