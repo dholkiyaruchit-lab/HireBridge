@@ -15,12 +15,14 @@ const APPLY_ROUTE_LABELS: Record<Job['applyMethod'], string> = {
 
 interface JobCardProps {
   job: Job
+  onOpen?: (job: Job) => void
   onToggleSaved?: (job: Job) => void | Promise<void>
   onHide?: (job: Job) => void | Promise<void>
 }
 
 export default function JobCard({
   job,
+  onOpen,
   onToggleSaved,
   onHide
 }: JobCardProps): React.JSX.Element {
@@ -30,7 +32,17 @@ export default function JobCard({
     <article className="rounded-xl border border-line bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-base font-semibold leading-snug text-ink">{job.title}</h3>
+          {onOpen ? (
+            <button
+              type="button"
+              onClick={() => onOpen(job)}
+              className="text-left text-base font-semibold leading-snug text-ink hover:text-accent"
+            >
+              {job.title}
+            </button>
+          ) : (
+            <h3 className="text-base font-semibold leading-snug text-ink">{job.title}</h3>
+          )}
           <p className="mt-1 text-sm text-slate-600">
             {job.company}
             {job.location ? ` · ${job.location}` : ''}

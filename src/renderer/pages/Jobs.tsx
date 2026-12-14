@@ -29,7 +29,11 @@ const TYPE_OPTIONS: Array<{ value: '' | JobType; label: string }> = [
 const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm'
 const labelClass = 'block text-xs font-medium text-slate-600'
 
-export default function Jobs(): React.JSX.Element {
+export interface JobsProps {
+  onOpenJob?: (jobId: number) => void
+}
+
+export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
   const jobs = useJobsStore((state) => state.jobs)
   const resumes = useJobsStore((state) => state.resumes)
   const filter = useJobsStore((state) => state.filter)
@@ -251,6 +255,7 @@ export default function Jobs(): React.JSX.Element {
               <JobCard
                 key={job.id}
                 job={job}
+                onOpen={onOpenJob ? (job) => onOpenJob(job.id) : undefined}
                 onToggleSaved={toggleSaved}
                 onHide={hideJob}
               />
