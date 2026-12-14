@@ -1,0 +1,28 @@
+{
+  "jobs": [
+    {
+      "id": "ash-1",
+      "title": "Software Engineer Intern",
+      "location": "Remote - India",
+      "department": "Engineering",
+      "team": "Platform",
+      "descriptionPlain": "Work on TypeScript services.",
+      "publishedAt": "2026-12-09T10:00:00.000Z",
+      "employmentType": "Internship",
+      "applyUrl": "https://jobs.ashbyhq.com/acme/ash-1/application",
+      "jobUrl": "https://jobs.ashbyhq.com/acme/ash-1",
+      "isListed": true,
+      "compensation": { "compensationTierSummary": "₹30,000 per month" }
+    },
+    {
+      "id": "ash-2",
+      "title": "Product Designer",
+      "location": "Bengaluru, India",
+      "descriptionHtml": "<p>Design clean interfaces.</p>",
+      "publishedAt": "2026-12-08T08:00:00.000Z",
+      "applyUrl": "https://jobs.ashbyhq.com/acme/ash-2/application",
+      "jobUrl": "https://jobs.ashbyhq.com/acme/ash-2",
+      "isListed": true
+    }
+  ]
+}

@@ -8,6 +8,29 @@ export function requireOption(value: string | undefined, label: string): string 
   return trimmed
 }
 
+export function companyFromSlug(slug: string): string {
+  return slug
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ')
+}
+
+export function isNotFound(error: unknown): boolean {
+  return error instanceof SourceError && error.code === 'http' && error.status === 404
+}
+
+export function epochMsToIso(value: number | string | undefined): string | null {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return new Date(value).toISOString()
+  }
+  if (typeof value === 'string') {
+    const parsed = new Date(value)
+    return Number.isNaN(parsed.getTime()) ? value : parsed.toISOString()
+  }
+  return null
+}
+
 export function plainText(value: string | null | undefined): string {
   if (!value) return ''
   return value

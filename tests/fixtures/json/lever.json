@@ -1,0 +1,30 @@
+[
+  {
+    "id": "lev-1",
+    "text": "Frontend Developer",
+    "hostedUrl": "https://jobs.lever.co/acme/lev-1",
+    "applyUrl": "https://jobs.lever.co/acme/lev-1/apply",
+    "categories": {
+      "location": "Pune, India",
+      "team": "Engineering",
+      "commitment": "Full-time"
+    },
+    "descriptionPlain": "Build React apps with TypeScript.",
+    "createdAt": 1797000000000,
+    "salaryRange": {
+      "min": 600000,
+      "max": 900000,
+      "currency": "INR",
+      "interval": "year"
+    }
+  },
+  {
+    "id": "lev-2",
+    "text": "Data Science Intern",
+    "hostedUrl": "https://jobs.lever.co/acme/lev-2",
+    "applyUrl": "https://jobs.lever.co/acme/lev-2/apply",
+    "categories": { "location": "Remote", "commitment": "Internship" },
+    "description": "<p>Analyse datasets.</p>",
+    "createdAt": 1796900000000
+  }
+]

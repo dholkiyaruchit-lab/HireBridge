@@ -1,0 +1,23 @@
+{
+  "jobs": [
+    {
+      "id": 401,
+      "internal_job_id": 9001,
+      "title": "Backend Engineer Intern",
+      "updated_at": "2026-12-10T12:00:00-05:00",
+      "requisition_id": "ENG-401",
+      "location": { "name": "Bengaluru, India" },
+      "content": "<p>Build APIs with Node.</p><p>Apply via the careers page.</p>",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/401"
+    },
+    {
+      "id": 402,
+      "internal_job_id": 9002,
+      "title": "Junior QA Engineer",
+      "updated_at": "2026-12-09T09:30:00Z",
+      "location": { "name": "Pune, India" },
+      "content": "<p>Test web apps carefully.</p>",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/402"
+    }
+  ]
+}
