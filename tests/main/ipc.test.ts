@@ -316,6 +316,43 @@ describe('typed ipc router', () => {
     expect(application?.status).toBe('applied')
   })
 
+  test('wires applications create, list, and update', async () => {
+    database = openDatabase(':memory:')
+    const db = database
+    const job = normalizeJob(
+      {
+        title: 'React Developer',
+        company: 'Acme',
+        url: 'https://acme.example/jobs/tracker',
+        description: 'React role.'
+      },
+      'adzuna'
+    )
+    insertNormalizedJobs(db, 'adzuna', [job])
+    const jobId = (
+      db.prepare('SELECT id FROM jobs WHERE url = ?').get(job.url) as { id: number }
+    ).id
+
+    const router = registerRouter(db, createMemorySecretStore())
+    const created = (await router.handle('applications:create', {
+      jobId,
+      status: 'applied',
+      notes: 'Applied externally'
+    })) as { id: number; status: string }
+
+    expect(created.status).toBe('applied')
+    expect(await router.handle('applications:list', {})).toMatchObject([
+      { id: created.id, jobId, status: 'applied' }
+    ])
+
+    const updated = (await router.handle('applications:update', {
+      id: created.id,
+      status: 'interview'
+    })) as { status: string }
+    expect(updated.status).toBe('interview')
+    expect(await router.handle('applications:list', { status: 'interview' })).toHaveLength(1)
+  })
+
   test('rejects unimplemented channels cleanly', async () => {
     const { router } = makeRouter()
     await expect(router.handle('projects:suggest', { jobId: 1 })).rejects.toMatchObject({

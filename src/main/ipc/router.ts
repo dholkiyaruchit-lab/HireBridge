@@ -15,6 +15,11 @@ import { generateEmail } from '../emails/generator'
 import { createMailer, type MailTransport } from '../mailer/mailer'
 import { getProfile, upsertProfile } from '../db/repositories/profile'
 import {
+  createApplication,
+  listApplications,
+  updateApplication
+} from '../db/repositories/applications'
+import {
   getLatestAtsReport,
   saveAtsReport
 } from '../db/repositories/ats'
@@ -395,6 +400,15 @@ export function registerRouter(
         sentAt: row.sent_at,
         error: row.error
       }))
+    },
+
+    'applications:list': (payload) =>
+      listApplications(db, (payload as IpcRequest<'applications:list'>).status),
+    'applications:create': (payload) =>
+      createApplication(db, payload as IpcRequest<'applications:create'>),
+    'applications:update': (payload) => {
+      const { id, ...patch } = payload as IpcRequest<'applications:update'>
+      return updateApplication(db, id, patch)
     },
 
     'sources:list': () => listSources(db),
