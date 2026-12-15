@@ -73,6 +73,10 @@ export default function Settings(): React.JSX.Element {
   const [emailCap, setEmailCap] = useState('30')
   const [followupDays, setFollowupDays] = useState('5')
   const [sourceCap, setSourceCap] = useState('50')
+  const [emailSignature, setEmailSignature] = useState('')
+  const [defaultBasis, setDefaultBasis] = useState<'jd' | 'resume' | 'hybrid'>('hybrid')
+  const [defaultTone, setDefaultTone] = useState<'formal' | 'friendly'>('formal')
+  const [defaultLength, setDefaultLength] = useState<'short' | 'standard'>('standard')
 
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -90,7 +94,11 @@ export default function Settings(): React.JSX.Element {
         'ai.baseUrl',
         'email.dailyCap',
         'followup.days',
-        'source.dailyCap'
+        'source.dailyCap',
+        'email.signature',
+        'composer.basis',
+        'composer.tone',
+        'composer.length'
       ] as const
       const [profileResult, ...settled] = await Promise.allSettled([
         invoke('profile:get', {}),
@@ -126,6 +134,17 @@ export default function Settings(): React.JSX.Element {
       setEmailCap(values.get('email.dailyCap') ?? '30')
       setFollowupDays(values.get('followup.days') ?? '5')
       setSourceCap(values.get('source.dailyCap') ?? '50')
+      setEmailSignature(values.get('email.signature') ?? '')
+      const savedBasis = values.get('composer.basis')
+      if (savedBasis === 'jd' || savedBasis === 'resume' || savedBasis === 'hybrid') {
+        setDefaultBasis(savedBasis)
+      }
+      const savedTone = values.get('composer.tone')
+      if (savedTone === 'formal' || savedTone === 'friendly') setDefaultTone(savedTone)
+      const savedLength = values.get('composer.length')
+      if (savedLength === 'short' || savedLength === 'standard') {
+        setDefaultLength(savedLength)
+      }
 
       const gmailKeyResult = settled[keys.length] as
         | PromiseSettledResult<{ has: boolean }>
@@ -302,6 +321,26 @@ export default function Settings(): React.JSX.Element {
         setAiApiKey('')
       }
       setNotice('AI settings saved.')
+    } catch (saveError) {
+      setError(errorMessage(saveError))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function saveEmailPreferences(): Promise<void> {
+    setBusy('email-prefs')
+    setError(null)
+    setNotice(null)
+    try {
+      await invoke('settings:set', {
+        key: 'email.signature',
+        value: emailSignature.trim()
+      })
+      await invoke('settings:set', { key: 'composer.basis', value: defaultBasis })
+      await invoke('settings:set', { key: 'composer.tone', value: defaultTone })
+      await invoke('settings:set', { key: 'composer.length', value: defaultLength })
+      setNotice('Email preferences saved.')
     } catch (saveError) {
       setError(errorMessage(saveError))
     } finally {
@@ -620,6 +659,78 @@ export default function Settings(): React.JSX.Element {
           </button>
         </div>
         <StatusLine status={aiStatus} />
+      </div>
+
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+        <h2 className="text-base font-semibold text-ink">Email preferences</h2>
+        <p className="text-sm text-slate-500">
+          Your signature is appended to generated drafts in the composer (you can still
+          edit it out before sending).
+        </p>
+        <label className="block text-sm" htmlFor="email-signature">
+          <span className={`${labelClass} mb-1`}>Email signature</span>
+          <textarea
+            id="email-signature"
+            value={emailSignature}
+            onChange={(event) => setEmailSignature(event.target.value)}
+            rows={3}
+            placeholder={'Best regards,\nYour Name\nCity | phone'}
+            className={inputClass}
+          />
+        </label>
+        <div className="grid gap-4 md:grid-cols-3">
+          <label className="block text-sm" htmlFor="default-basis">
+            <span className={`${labelClass} mb-1`}>Default basis</span>
+            <select
+              id="default-basis"
+              value={defaultBasis}
+              onChange={(event) =>
+                setDefaultBasis(event.target.value as 'jd' | 'resume' | 'hybrid')
+              }
+              className={inputClass}
+            >
+              <option value="jd">JD match</option>
+              <option value="resume">Resume highlight</option>
+              <option value="hybrid">Hybrid</option>
+            </select>
+          </label>
+          <label className="block text-sm" htmlFor="default-tone">
+            <span className={`${labelClass} mb-1`}>Default tone</span>
+            <select
+              id="default-tone"
+              value={defaultTone}
+              onChange={(event) =>
+                setDefaultTone(event.target.value as 'formal' | 'friendly')
+              }
+              className={inputClass}
+            >
+              <option value="formal">Formal</option>
+              <option value="friendly">Friendly</option>
+            </select>
+          </label>
+          <label className="block text-sm" htmlFor="default-length">
+            <span className={`${labelClass} mb-1`}>Default length</span>
+            <select
+              id="default-length"
+              value={defaultLength}
+              onChange={(event) =>
+                setDefaultLength(event.target.value as 'short' | 'standard')
+              }
+              className={inputClass}
+            >
+              <option value="short">Short</option>
+              <option value="standard">Standard</option>
+            </select>
+          </label>
+        </div>
+        <button
+          type="button"
+          onClick={() => void saveEmailPreferences()}
+          disabled={busy === 'email-prefs'}
+          className={primaryButtonClass}
+        >
+          {busy === 'email-prefs' ? 'Saving…' : 'Save email preferences'}
+        </button>
       </div>
 
       <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">

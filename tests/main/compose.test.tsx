@@ -35,6 +35,7 @@ function makeResume(overrides: Partial<Resume> = {}): Resume {
 interface HarnessOptions {
   contacts?: Contact[]
   sendImpl?: () => unknown
+  values?: Record<string, string>
 }
 
 function installApi(options: HarnessOptions = {}) {
@@ -49,7 +50,11 @@ function installApi(options: HarnessOptions = {}) {
       case 'resumes:list':
         return [makeResume()]
       case 'settings:get':
-        return { value: payload.key === 'email.templates' ? '[]' : null }
+        return {
+          value:
+            options.values?.[String(payload.key)] ??
+            (payload.key === 'email.templates' ? '[]' : null)
+        }
       case 'settings:set':
         return { ok: true }
       case 'emails:generate':
@@ -84,6 +89,34 @@ async function fillDraft(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('email composer', () => {
+  test('applies saved composer defaults and appends the signature to generated drafts', async () => {
+    const user = userEvent.setup()
+    const api = installApi({
+      values: {
+        'email.signature': 'Best regards, Ruchit',
+        'composer.basis': 'jd',
+        'composer.tone': 'friendly',
+        'composer.length': 'short'
+      }
+    })
+
+    render(<Compose jobId={1} />)
+    expect(await screen.findByLabelText(/basis/i)).toHaveValue('jd')
+
+    await user.click(screen.getByRole('button', { name: /generate email/i }))
+
+    expect(await screen.findByLabelText(/email body/i)).toHaveValue(
+      'Dear hiring team,\n\nPlease consider my application.\n\nBest regards, Ruchit'
+    )
+    await waitFor(() =>
+      expect(callsFor(api.calls, 'emails:generate')[0]?.payload).toMatchObject({
+        basis: 'jd',
+        tone: 'friendly',
+        length: 'short'
+      })
+    )
+  })
+
   test('generate fills the editable subject and body', async () => {
     const user = userEvent.setup()
     const api = installApi()

@@ -193,6 +193,34 @@ describe('settings page', () => {
     )
   })
 
+  test('saves email signature and composer defaults', async () => {
+    const user = userEvent.setup()
+    const api = installApi()
+
+    render(<Settings />)
+    await screen.findByLabelText(/full name/i)
+
+    await user.type(screen.getByLabelText(/email signature/i), 'Best regards, Ruchit')
+    await user.selectOptions(screen.getByLabelText(/default basis/i), 'jd')
+    await user.click(screen.getByRole('button', { name: /save email preferences/i }))
+
+    await waitFor(() => {
+      expect(
+        callsFor(api.calls, 'settings:set').some(
+          (call) =>
+            call.payload.key === 'email.signature' &&
+            call.payload.value === 'Best regards, Ruchit'
+        )
+      ).toBe(true)
+      expect(
+        callsFor(api.calls, 'settings:set').some(
+          (call) => call.payload.key === 'composer.basis' && call.payload.value === 'jd'
+        )
+      ).toBe(true)
+    })
+    expect(await screen.findByText(/email preferences saved/i)).toBeInTheDocument()
+  })
+
   test('saves daily caps and follow-up window', async () => {
     const user = userEvent.setup()
     const api = installApi()

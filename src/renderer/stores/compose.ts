@@ -24,6 +24,7 @@ export interface ComposeState {
   length: EmailLength
   subject: string
   body: string
+  signature: string
   loading: boolean
   generating: boolean
   sending: boolean
@@ -59,6 +60,7 @@ const initialState = {
   length: 'standard' as EmailLength,
   subject: '',
   body: '',
+  signature: '',
   loading: false,
   generating: false,
   sending: false,
@@ -95,10 +97,22 @@ export const useComposeStore = create<ComposeState>()((set, get) => ({
 
   async load(jobId, contactId) {
     set({ jobId, loading: true, error: null, notice: null, successMessageId: null })
-    const [contactsResult, resumesResult, templatesResult] = await Promise.allSettled([
+    const [
+      contactsResult,
+      resumesResult,
+      templatesResult,
+      signatureResult,
+      basisResult,
+      toneResult,
+      lengthResult
+    ] = await Promise.allSettled([
       invoke('contacts:list', { jobId }),
       invoke('resumes:list', {}),
-      invoke('settings:get', { key: 'email.templates' })
+      invoke('settings:get', { key: 'email.templates' }),
+      invoke('settings:get', { key: 'email.signature' }),
+      invoke('settings:get', { key: 'composer.basis' }),
+      invoke('settings:get', { key: 'composer.tone' }),
+      invoke('settings:get', { key: 'composer.length' })
     ])
 
     const contacts =
@@ -112,6 +126,13 @@ export const useComposeStore = create<ComposeState>()((set, get) => ({
         ? contactId
         : (contacts[0]?.id ?? null)
 
+    const savedBasis =
+      basisResult.status === 'fulfilled' ? basisResult.value.value : null
+    const savedTone =
+      toneResult.status === 'fulfilled' ? toneResult.value.value : null
+    const savedLength =
+      lengthResult.status === 'fulfilled' ? lengthResult.value.value : null
+
     set({
       contacts,
       resumes,
@@ -119,6 +140,19 @@ export const useComposeStore = create<ComposeState>()((set, get) => ({
         templatesResult.status === 'fulfilled'
           ? parseTemplates(templatesResult.value.value)
           : [],
+      signature:
+        signatureResult.status === 'fulfilled'
+          ? (signatureResult.value.value ?? '')
+          : '',
+      ...(savedBasis === 'jd' || savedBasis === 'resume' || savedBasis === 'hybrid'
+        ? { basis: savedBasis as EmailBasis }
+        : {}),
+      ...(savedTone === 'formal' || savedTone === 'friendly'
+        ? { tone: savedTone as EmailTone }
+        : {}),
+      ...(savedLength === 'short' || savedLength === 'standard'
+        ? { length: savedLength as EmailLength }
+        : {}),
       selectedContactId: preselectedContact,
       selectedResumeId: defaultResume ? defaultResume.id : null,
       loading: false,
@@ -151,7 +185,12 @@ export const useComposeStore = create<ComposeState>()((set, get) => ({
         tone: state.tone,
         length: state.length
       })
-      set({ subject: draft.subject, body: draft.body, generating: false })
+      const trimmedSignature = state.signature.trim()
+      const bodyWithSignature =
+        trimmedSignature && !draft.body.includes(trimmedSignature)
+          ? `${draft.body.trim()}\n\n${trimmedSignature}`
+          : draft.body
+      set({ subject: draft.subject, body: bodyWithSignature, generating: false })
     } catch (error) {
       set({ generating: false, error: errorMessage(error) })
     }
