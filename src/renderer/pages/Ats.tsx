@@ -47,7 +47,7 @@ export default function Ats(): React.JSX.Element {
   const [hasAiKey, setHasAiKey] = useState(false)
   const [aiNotice, setAiNotice] = useState<string | null>(null)
 
-  const aiEnabled = aiProvider === 'ollama' || hasAiKey
+  const aiEnabled = aiProvider === 'ollama' || aiProvider === 'opencode' || hasAiKey
 
   useEffect(() => {
     let cancelled = false

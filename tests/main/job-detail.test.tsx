@@ -212,6 +212,24 @@ describe('job detail walk-in and unknown routes', () => {
 })
 
 describe('job detail manual actions', () => {
+  test('find contacts button runs discovery and shows results', async () => {
+    const user = userEvent.setup()
+    const api = installApi(makeJob({ applyMethod: 'email', applyUrl: null }), {
+      'contacts:list': () => [],
+      'contacts:find': () => [makeContact()]
+    })
+
+    render(<JobDetail jobId={1} />)
+    await screen.findByRole('heading', { name: 'Frontend Developer' })
+
+    await user.click(screen.getByRole('button', { name: /find contacts/i }))
+
+    await waitFor(() =>
+      expect(callsFor(api, 'contacts:find')[0]?.payload).toEqual({ jobId: 1 })
+    )
+    expect((await screen.findAllByText(/hr@acme\.example/)).length).toBeGreaterThan(0)
+  })
+
   test('save and hide call IPC; hide navigates back', async () => {
     const user = userEvent.setup()
     const onBack = vi.fn()

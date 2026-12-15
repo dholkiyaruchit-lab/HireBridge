@@ -18,7 +18,9 @@ const PROVIDERS = [
   { value: 'anthropic', label: 'Anthropic (Claude)' },
   { value: 'gemini', label: 'Google Gemini' },
   { value: 'openrouter', label: 'OpenRouter' },
-  { value: 'ollama', label: 'Ollama (local, no key)' }
+  { value: 'ollama', label: 'Ollama (local, no key)' },
+  { value: 'nvidia', label: 'NVIDIA NIM' },
+  { value: 'opencode', label: 'OpenCode (local server)' }
 ] as const
 
 const STEP_COPY: Record<WizardStepKey, { title: string; description: string }> = {

@@ -63,19 +63,27 @@ export default function Sources(): React.JSX.Element {
   const [adzunaAppId, setAdzunaAppId] = useState('')
   const [adzunaAppKey, setAdzunaAppKey] = useState('')
   const [joobleApiKey, setJoobleApiKey] = useState('')
+  const [hunterApiKey, setHunterApiKey] = useState('')
   const [adzunaKeySaved, setAdzunaKeySaved] = useState(false)
   const [joobleKeySaved, setJoobleKeySaved] = useState(false)
+  const [hunterKeySaved, setHunterKeySaved] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     async function load(): Promise<void> {
-      const [sourcesResult, searchesResult, adzunaKeyResult, joobleKeyResult] =
-        await Promise.allSettled([
-          invoke('sources:list', {}),
-          invoke('savedSearches:list', {}),
-          invoke('secrets:has', { key: 'adzuna.appKey' }),
-          invoke('secrets:has', { key: 'jooble.apiKey' })
-        ])
+      const [
+        sourcesResult,
+        searchesResult,
+        adzunaKeyResult,
+        joobleKeyResult,
+        hunterKeyResult
+      ] = await Promise.allSettled([
+        invoke('sources:list', {}),
+        invoke('savedSearches:list', {}),
+        invoke('secrets:has', { key: 'adzuna.appKey' }),
+        invoke('secrets:has', { key: 'jooble.apiKey' }),
+        invoke('secrets:has', { key: 'hunter.apiKey' })
+      ])
       if (cancelled) return
 
       if (sourcesResult.status === 'fulfilled') {
@@ -92,6 +100,9 @@ export default function Sources(): React.JSX.Element {
       }
       if (joobleKeyResult.status === 'fulfilled') {
         setJoobleKeySaved(joobleKeyResult.value.has)
+      }
+      if (hunterKeyResult.status === 'fulfilled') {
+        setHunterKeySaved(hunterKeyResult.value.has)
       }
       setLoading(false)
     }
@@ -143,6 +154,18 @@ export default function Sources(): React.JSX.Element {
       await invoke('secrets:set', { key: 'jooble.apiKey', value: joobleApiKey.trim() })
       setJoobleKeySaved(true)
       setNotice('Jooble key saved. Restart HireBridge to activate the source.')
+    } catch (saveError) {
+      setError(errorMessage(saveError))
+    }
+  }
+
+  async function saveHunterKey(): Promise<void> {
+    setError(null)
+    try {
+      if (!hunterApiKey.trim()) return
+      await invoke('secrets:set', { key: 'hunter.apiKey', value: hunterApiKey.trim() })
+      setHunterKeySaved(true)
+      setNotice('Hunter.io key saved. It is used by Find contacts when needed.')
     } catch (saveError) {
       setError(errorMessage(saveError))
     }
@@ -337,6 +360,34 @@ export default function Sources(): React.JSX.Element {
                   className={secondaryButtonClass}
                 >
                   Save Jooble key
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h2 className="text-sm font-semibold text-ink">Hunter.io API key</h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Optional (free tier: 50 credits/month). Used by Find contacts when the
+                JD and website have no email. {hunterKeySaved ? 'Key saved.' : ''}
+              </p>
+              <div className="mt-3 space-y-2">
+                <label className="block text-sm" htmlFor="hunter-api-key">
+                  <span className={`${labelClass} mb-1`}>Hunter.io API Key</span>
+                  <input
+                    id="hunter-api-key"
+                    type="password"
+                    value={hunterApiKey}
+                    onChange={(event) => setHunterApiKey(event.target.value)}
+                    className={inputClass}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => void saveHunterKey()}
+                  disabled={!hunterApiKey.trim()}
+                  className={secondaryButtonClass}
+                >
+                  Save Hunter key
                 </button>
               </div>
             </div>

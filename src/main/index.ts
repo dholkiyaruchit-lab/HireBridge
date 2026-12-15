@@ -8,6 +8,7 @@ import { openDatabase } from './db/database'
 import { registerRouter } from './ipc/router'
 import { createLogger, type Logger } from './logging/logger'
 import { createScheduler, type Scheduler } from './scheduler/scheduler'
+import { findContactsForJob } from './contacts/find'
 import { createKeytarSecretStore } from './secrets/secretStore'
 import { buildSources, seedDefaultSources } from './sources/bootstrap'
 import type { BrowserManager } from './sources/browser'
@@ -113,6 +114,11 @@ if (!hasLock) {
     const router = registerRouter(database, secrets, {
       appInfo: { name: APP_NAME, version: app.getVersion(), platform: process.platform },
       scheduler,
+      findContacts: (jobId) =>
+        findContactsForJob(database!, jobId, {
+          getPage: (url) => browserManager!.getPage(url, { sourceId: 'website-crawl' }),
+          getHunterApiKey: () => secrets.get('hunter.apiKey')
+        }),
       pickResumeFile: async () => {
         const options: Electron.OpenDialogOptions = {
           title: 'Choose a resume',

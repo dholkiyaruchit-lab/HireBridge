@@ -61,6 +61,7 @@ export default function JobDetail({
   const [applied, setApplied] = useState<Application | null>(null)
   const [confirmingApplied, setConfirmingApplied] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [findingContacts, setFindingContacts] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -89,6 +90,25 @@ export default function JobDetail({
       cancelled = true
     }
   }, [jobId])
+
+  async function findContacts(): Promise<void> {
+    if (!job) return
+    setFindingContacts(true)
+    setError(null)
+    try {
+      const found = await invoke('contacts:find', { jobId: job.id })
+      setContacts(found)
+      if (found.length > 0) {
+        setNotice(`Found ${found.length} contact${found.length === 1 ? '' : 's'}.`)
+      } else {
+        setNotice('No contact email found in the JD or on the company website.')
+      }
+    } catch (findError) {
+      setError(errorMessage(findError))
+    } finally {
+      setFindingContacts(false)
+    }
+  }
 
   async function toggleSaved(): Promise<void> {
     if (!job) return
@@ -377,9 +397,19 @@ export default function JobDetail({
         )}
       </div>
 
-      {contacts.length > 0 && (
-        <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-ink">Contacts</h2>
+          <button
+            type="button"
+            onClick={() => void findContacts()}
+            disabled={findingContacts}
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+          >
+            {findingContacts ? 'Finding…' : 'Find contacts'}
+          </button>
+        </div>
+        {contacts.length > 0 ? (
           <ul className="mt-3 space-y-3">
             {contacts.map((contact) => (
               <li key={contact.id} className="text-sm text-slate-700">
@@ -394,8 +424,13 @@ export default function JobDetail({
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        ) : (
+          <p className="mt-3 text-sm text-slate-500">
+            No contacts found yet. Use Find contacts to search the job description and
+            company website.
+          </p>
+        )}
+      </div>
 
       <ProjectIdeas jobId={job.id} />
 

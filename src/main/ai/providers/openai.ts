@@ -100,3 +100,14 @@ export function createOpenAICompatibleProvider(
 export function createOpenAIProvider(options: OpenAIProviderOptions): AIProvider {
   return createOpenAICompatibleProvider({ ...options, providerId: 'openai' })
 }
+
+export const NVIDIA_DEFAULT_BASE_URL = 'https://integrate.api.nvidia.com/v1'
+
+/** NVIDIA NIM hosted catalog (OpenAI-compatible) / self-hosted NIM containers. */
+export function createNvidiaProvider(options: OpenAIProviderOptions): AIProvider {
+  return createOpenAICompatibleProvider({
+    ...options,
+    providerId: 'nvidia',
+    baseUrl: options.baseUrl ?? NVIDIA_DEFAULT_BASE_URL
+  })
+}

@@ -22,7 +22,15 @@ export const atsProfileSchema = z.enum([
   'bamboohr'
 ])
 export const sourceHealthSchema = z.enum(['healthy', 'challenged', 'disabled'])
-export const aiProviderSchema = z.enum(['openai', 'anthropic', 'gemini', 'openrouter', 'ollama'])
+export const aiProviderSchema = z.enum([
+  'openai',
+  'anthropic',
+  'gemini',
+  'openrouter',
+  'ollama',
+  'nvidia',
+  'opencode'
+])
 
 export const profileSchema = z.object({
   name: z.string(),

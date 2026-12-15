@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react'
 import type { Profile } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
 
-type AiProviderId = 'openai' | 'anthropic' | 'gemini' | 'openrouter' | 'ollama'
+type AiProviderId =
+  | 'openai'
+  | 'anthropic'
+  | 'gemini'
+  | 'openrouter'
+  | 'ollama'
+  | 'nvidia'
+  | 'opencode'
 type TestStatus = { kind: 'ok' | 'error'; message: string } | null
 
 const AI_PROVIDERS: Array<{ value: AiProviderId; label: string }> = [
@@ -10,7 +17,9 @@ const AI_PROVIDERS: Array<{ value: AiProviderId; label: string }> = [
   { value: 'anthropic', label: 'Anthropic (Claude)' },
   { value: 'gemini', label: 'Google Gemini' },
   { value: 'openrouter', label: 'OpenRouter' },
-  { value: 'ollama', label: 'Ollama (local, no key)' }
+  { value: 'ollama', label: 'Ollama (local, no key)' },
+  { value: 'nvidia', label: 'NVIDIA NIM' },
+  { value: 'opencode', label: 'OpenCode (local server)' }
 ]
 
 const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm'
@@ -100,7 +109,14 @@ export default function Settings(): React.JSX.Element {
       })
       setGmailUser(values.get('email.user') ?? '')
       const provider = values.get('ai.provider')
-      if (provider === 'anthropic' || provider === 'gemini' || provider === 'openrouter' || provider === 'ollama') {
+      if (
+        provider === 'anthropic' ||
+        provider === 'gemini' ||
+        provider === 'openrouter' ||
+        provider === 'ollama' ||
+        provider === 'nvidia' ||
+        provider === 'opencode'
+      ) {
         setAiProvider(provider)
       }
       setAiModel(values.get('ai.model') ?? '')

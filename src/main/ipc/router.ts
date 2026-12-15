@@ -19,6 +19,7 @@ import {
 import { suggestProjects } from '../projects/suggest'
 import { createMailer, type MailTransport } from '../mailer/mailer'
 import { getProfile, upsertProfile } from '../db/repositories/profile'
+import { addContact, listContacts } from '../db/repositories/contacts'
 import {
   createApplication,
   listApplications,
@@ -95,6 +96,8 @@ export interface RouterDeps {
   aiProviderFactory?: (config: AIProviderConfig) => AIProvider
   /** Mail transport for `emails:send` (tests inject a fake). */
   mailTransport?: MailTransport
+  /** Contact discovery for `contacts:find` (wired in main with the browser session). */
+  findContacts?: (jobId: number) => Promise<unknown>
 }
 
 export interface IpcRouter {
@@ -180,13 +183,17 @@ export function registerRouter(
     openrouter: 'openai/gpt-4o-mini',
     anthropic: 'claude-3-5-sonnet-20241022',
     gemini: 'gemini-1.5-flash',
-    ollama: 'llama3.1'
+    ollama: 'llama3.1',
+    nvidia: 'meta/llama-3.3-70b-instruct',
+    opencode: ''
   }
 
   async function providerForGenerate(): Promise<AIProvider> {
     const rawProvider = getSetting(db, 'ai.provider') ?? 'openai'
     const provider = (
-      ['openai', 'openrouter', 'anthropic', 'gemini', 'ollama'].includes(rawProvider)
+      ['openai', 'openrouter', 'anthropic', 'gemini', 'ollama', 'nvidia', 'opencode'].includes(
+        rawProvider
+      )
         ? rawProvider
         : 'openai'
     ) as AIProviderId
@@ -271,6 +278,26 @@ export function registerRouter(
       const { id, hidden } = payload as IpcRequest<'jobs:hide'>
       markHidden(db, id, hidden)
       return { ok: true }
+    },
+
+    'contacts:list': (payload) =>
+      listContacts(db, (payload as IpcRequest<'contacts:list'>).jobId),
+    'contacts:add': (payload) => {
+      const { jobId, email, name, role } = payload as IpcRequest<'contacts:add'>
+      return addContact(db, {
+        jobId,
+        email,
+        name: name ?? null,
+        role: role ?? null,
+        source: 'manual',
+        confidence: 1
+      })
+    },
+    'contacts:find': async (payload) => {
+      if (!deps.findContacts) {
+        throw new IpcError('not_implemented', 'Contact discovery is not wired yet.')
+      }
+      return deps.findContacts((payload as IpcRequest<'contacts:find'>).jobId)
     },
 
     'ats:scoreResume': (payload) =>
