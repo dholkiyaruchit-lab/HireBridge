@@ -7,8 +7,12 @@ import { autoUpdater } from 'electron-updater'
 import { openDatabase } from './db/database'
 import { registerRouter } from './ipc/router'
 import { createLogger, type Logger } from './logging/logger'
+import { createScheduler, type Scheduler } from './scheduler/scheduler'
 import { createKeytarSecretStore } from './secrets/secretStore'
+import { buildSources, seedDefaultSources } from './sources/bootstrap'
+import type { BrowserManager } from './sources/browser'
 import {
+  resolveBrowserProfileDir,
   resolveLogDir,
   resolveStorageRoot,
   shouldEnableAutoUpdate
@@ -16,6 +20,8 @@ import {
 
 let logger: Logger | undefined
 let database: Database.Database | undefined
+let scheduler: Scheduler | undefined
+let browserManager: BrowserManager | undefined
 let mainWindow: BrowserWindow | null = null
 
 function openExternal(url: string): void {
@@ -75,7 +81,7 @@ if (!hasLock) {
     mainWindow.focus()
   })
 
-  void app.whenReady().then(() => {
+  void app.whenReady().then(async () => {
     app.setAppUserModelId(APP_ID)
 
     const execDir = dirname(process.execPath)
@@ -93,8 +99,20 @@ if (!hasLock) {
 
     database = openDatabase(join(storageRoot, 'hirebridge.sqlite'))
     const secrets = createKeytarSecretStore()
+
+    const built = await buildSources({
+      db: database,
+      profileDir: resolveBrowserProfileDir(storageRoot),
+      getSecret: (key) => secrets.get(key)
+    })
+    browserManager = built.browserManager
+    seedDefaultSources(database, built.registry.list())
+    scheduler = createScheduler({ db: database, sources: built.registry })
+    scheduler.start()
+
     const router = registerRouter(database, secrets, {
       appInfo: { name: APP_NAME, version: app.getVersion(), platform: process.platform },
+      scheduler,
       pickResumeFile: async () => {
         const options: Electron.OpenDialogOptions = {
           title: 'Choose a resume',
@@ -148,6 +166,10 @@ if (!hasLock) {
   })
 
   app.on('will-quit', () => {
+    scheduler?.stop()
+    scheduler = undefined
+    void browserManager?.close()
+    browserManager = undefined
     database?.close()
     database = undefined
   })

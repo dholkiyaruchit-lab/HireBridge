@@ -5,16 +5,17 @@ import Compose from './pages/Compose'
 import JobDetail from './pages/JobDetail'
 import Jobs from './pages/Jobs'
 import Onboarding from './pages/Onboarding'
+import Sources from './pages/Sources'
 import Tracker from './pages/Tracker'
 import { useWizardStore } from './stores/wizard'
 
-type Page = 'jobs' | 'jobDetail' | 'compose' | 'ats' | 'tracker'
+type Page = 'jobs' | 'jobDetail' | 'compose' | 'ats' | 'tracker' | 'sources'
 
 const NAV_ITEMS: Array<{ key: string; label: string; page?: Page; disabled?: boolean }> = [
   { key: 'jobs', label: 'Jobs', page: 'jobs' },
   { key: 'ats', label: 'ATS check', page: 'ats' },
   { key: 'tracker', label: 'Tracker', page: 'tracker' },
-  { key: 'sources', label: 'Sources', disabled: true },
+  { key: 'sources', label: 'Sources', page: 'sources' },
   { key: 'settings', label: 'Settings', disabled: true }
 ]
 
@@ -111,6 +112,7 @@ export default function App(): React.JSX.Element {
           <Compose jobId={selectedJobId} onBack={() => setPage('jobDetail')} />
         )}
         {page === 'ats' && <Ats />}
+        {page === 'sources' && <Sources />}
         {page === 'tracker' && (
           <Tracker
             onOpenJob={openJob}
