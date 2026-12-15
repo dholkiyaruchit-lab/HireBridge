@@ -3,6 +3,12 @@ import type { Application, Contact, Job } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
 import ProjectIdeas from '../components/ProjectIdeas'
 import StatusBadge from '../components/StatusBadge'
+import {
+  ErrorNotice,
+  LoadingState,
+  OfflineBanner,
+  SuccessState
+} from '../components/StateViews'
 
 const TYPE_LABELS: Record<Job['jobType'], string> = {
   job: 'Job',
@@ -157,9 +163,7 @@ export default function JobDetail({
   if (loading) {
     return (
       <section className="mx-auto w-full max-w-4xl p-8">
-        <p role="status" className="py-10 text-center text-sm text-slate-500">
-          Loading job…
-        </p>
+        <LoadingState label="Loading job…" />
       </section>
     )
   }
@@ -167,12 +171,7 @@ export default function JobDetail({
   if (error && !job) {
     return (
       <section className="mx-auto w-full max-w-4xl space-y-4 p-8">
-        <div
-          role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
-        >
-          {error}
-        </div>
+        <ErrorNotice message={error} />
         {onBack && (
           <button type="button" onClick={onBack} className={secondaryButtonClass}>
             Back to jobs
@@ -263,22 +262,10 @@ export default function JobDetail({
         </div>
       </div>
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
-        >
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
-        >
-          {notice}
-        </p>
-      )}
+      <OfflineBanner />
+
+      {error && <ErrorNotice message={error} />}
+      {notice && <SuccessState message={notice} />}
 
       <div className="rounded-xl border border-accent/30 bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">How to apply</h2>

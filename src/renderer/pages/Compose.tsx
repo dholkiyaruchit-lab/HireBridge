@@ -1,4 +1,10 @@
 import { useEffect, useState } from 'react'
+import {
+  ErrorNotice,
+  LoadingState,
+  OfflineBanner,
+  SuccessState
+} from '../components/StateViews'
 import { useComposeStore, type EmailBasis, type EmailLength, type EmailTone } from '../stores/compose'
 
 export interface ComposeProps {
@@ -79,35 +85,14 @@ export default function Compose({
         </p>
       </div>
 
-      {loading && (
-        <p role="status" className="text-sm text-slate-500">
-          Loading contacts and resumes…
-        </p>
-      )}
+      {loading && <LoadingState label="Loading contacts and resumes…" />}
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
-        >
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
-        >
-          {notice}
-        </p>
-      )}
+      <OfflineBanner />
+
+      {error && <ErrorNotice message={error} />}
+      {notice && <SuccessState message={notice} />}
       {successMessageId && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
-        >
-          Email sent! Message ID: {successMessageId}
-        </p>
+        <SuccessState message={`Email sent! Message ID: ${successMessageId}`} />
       )}
 
       <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
@@ -277,6 +262,11 @@ export default function Compose({
         {!selectedContact && (
           <span className="ml-3 text-sm text-slate-500">
             Choose a contact to enable sending.
+          </span>
+        )}
+        {selectedContact && (!subject.trim() || !body.trim()) && (
+          <span className="ml-3 text-sm text-amber-800">
+            Add a subject and email body before sending.
           </span>
         )}
 

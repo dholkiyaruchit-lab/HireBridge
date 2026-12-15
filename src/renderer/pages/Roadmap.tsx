@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { Job, Resume, Roadmap as RoadmapData } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
+import {
+  EmptyState,
+  ErrorNotice,
+  LoadingState,
+  OfflineBanner
+} from '../components/StateViews'
 
 type Mode = 'paste' | 'job' | 'role'
 
@@ -302,14 +308,7 @@ export default function Roadmap(): React.JSX.Element {
           </label>
         )}
 
-        {error && (
-          <p
-            role="alert"
-            className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
-          >
-            {error}
-          </p>
-        )}
+        {error && <ErrorNotice message={error} onRetry={() => void generate()} />}
 
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -328,6 +327,17 @@ export default function Roadmap(): React.JSX.Element {
           )}
         </div>
       </div>
+
+      <OfflineBanner />
+
+      {busy && <LoadingState label="Generating your roadmap…" />}
+
+      {!roadmap && !busy && (
+        <EmptyState
+          title="No roadmap yet"
+          description="Choose a role goal or paste a job description above, then generate your roadmap."
+        />
+      )}
 
       {roadmap && (
         <div className="space-y-5">

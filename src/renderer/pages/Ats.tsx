@@ -3,6 +3,7 @@ import type { AtsResult, Job, LearningStep, Resume } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
 import AtsScore from '../components/AtsScore'
 import ProjectIdeas from '../components/ProjectIdeas'
+import { ErrorNotice, LoadingState, OfflineBanner } from '../components/StateViews'
 
 type AtsProfileId = AtsResult['profile']
 type Mode = 'paste' | 'job'
@@ -358,14 +359,7 @@ export default function Ats(): React.JSX.Element {
           </div>
         )}
 
-        {error && (
-          <p
-            role="alert"
-            className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
-          >
-            {error}
-          </p>
-        )}
+        {error && <ErrorNotice message={error} />}
 
         <button
           type="button"
@@ -376,6 +370,10 @@ export default function Ats(): React.JSX.Element {
           {busy ? 'Analyzing…' : 'Analyze resume'}
         </button>
       </div>
+
+      <OfflineBanner />
+
+      {busy && <LoadingState label="Analyzing resume…" />}
 
       {compareResults && (
         <div className="grid gap-5 md:grid-cols-2">

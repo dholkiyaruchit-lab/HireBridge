@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Profile, Resume } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
+import { ErrorNotice, SuccessState } from '../components/StateViews'
 
 type AiProviderId =
   | 'openai'
@@ -35,14 +36,11 @@ function errorMessage(error: unknown): string {
 
 function StatusLine({ status }: { status: TestStatus }): React.JSX.Element | null {
   if (!status) return null
+  if (status.kind === 'error') return <ErrorNotice message={status.message} />
   return (
     <p
-      role={status.kind === 'ok' ? 'status' : 'alert'}
-      className={
-        status.kind === 'ok'
-          ? 'mt-3 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900'
-          : 'mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900'
-      }
+      role="status"
+      className="mt-3 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900"
     >
       {status.message}
     </p>
@@ -227,6 +225,14 @@ export default function Settings(): React.JSX.Element {
     setBusy('profile')
     setError(null)
     setNotice(null)
+    if (
+      profile.email.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(profile.email.trim())
+    ) {
+      setError('Enter a valid email address for your profile.')
+      setBusy(null)
+      return
+    }
     try {
       const saved = await invoke('profile:set', {
         name: profile.name,
@@ -268,6 +274,16 @@ export default function Settings(): React.JSX.Element {
     setBusy('gmail-save')
     setError(null)
     setNotice(null)
+    if (!gmailUser.trim()) {
+      setError('Enter your Gmail address before saving.')
+      setBusy(null)
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(gmailUser.trim())) {
+      setError('Enter a valid Gmail address.')
+      setBusy(null)
+      return
+    }
     try {
       await invoke('settings:set', { key: 'email.user', value: gmailUser.trim() })
       if (appPassword.trim()) {
@@ -377,22 +393,8 @@ export default function Settings(): React.JSX.Element {
         </p>
       </div>
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
-        >
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
-        >
-          {notice}
-        </p>
-      )}
+      {error && <ErrorNotice message={error} />}
+      {notice && <SuccessState message={notice} />}
 
       <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">Profile</h2>

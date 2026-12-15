@@ -221,6 +221,21 @@ describe('settings page', () => {
     expect(await screen.findByText(/email preferences saved/i)).toBeInTheDocument()
   })
 
+  test('invalid profile email is rejected with a validation message', async () => {
+    const user = userEvent.setup()
+    const api = installApi()
+
+    render(<Settings />)
+    const emailInput = await screen.findByLabelText(/^email$/i)
+    await user.clear(emailInput)
+    await user.type(emailInput, 'not-an-email')
+    await user.click(screen.getByRole('button', { name: /save profile/i }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(/valid email/i)
+    expect(callsFor(api.calls, 'profile:set')).toHaveLength(0)
+  })
+
   test('saves daily caps and follow-up window', async () => {
     const user = userEvent.setup()
     const api = installApi()

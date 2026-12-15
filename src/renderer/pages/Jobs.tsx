@@ -4,6 +4,14 @@ import type { Job } from '../../shared/ipc'
 type JobType = Job['jobType']
 import { downloadCsv, jobsToCsv } from '../lib/csv'
 import JobCard from '../components/JobCard'
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  NoResultsState,
+  OfflineBanner,
+  SuccessState
+} from '../components/StateViews'
 import { useJobsStore } from '../stores/jobs'
 
 const SOURCE_OPTIONS = [
@@ -52,6 +60,7 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
   const [typeValue, setTypeValue] = useState<'' | JobType>(() => filter.jobType ?? '')
   const [savedOnly, setSavedOnly] = useState(() => filter.savedOnly === true)
   const [minMatch, setMinMatch] = useState(() => filter.minMatch ?? 0)
+  const [notice, setNotice] = useState<string | null>(null)
   const skipFirstDebounce = useRef(true)
 
   useEffect(() => {
@@ -74,6 +83,33 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
 
   const defaultResume = resumes.find((resume) => resume.isDefault) ?? resumes[0]
   const hasActiveFilters = Object.keys(filter).length > 0
+
+  function clearFilters(): void {
+    setSearchText('')
+    setLocationText('')
+    setSourceValue('')
+    setTypeValue('')
+    setSavedOnly(false)
+    setMinMatch(0)
+    void setFilter({
+      query: undefined,
+      location: undefined,
+      sources: undefined,
+      jobType: undefined,
+      savedOnly: undefined,
+      minMatch: undefined
+    })
+  }
+
+  async function handleToggleSaved(job: Job): Promise<void> {
+    await toggleSaved(job)
+    setNotice(job.savedAt ? 'Removed from saved jobs.' : 'Job saved.')
+  }
+
+  async function handleHide(job: Job): Promise<void> {
+    await hideJob(job)
+    setNotice('Job hidden.')
+  }
 
   return (
     <section className="mx-auto w-full max-w-5xl space-y-5 p-8">
@@ -215,39 +251,30 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
         </div>
       </div>
 
+      <OfflineBanner />
+
       {error && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
-        >
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="shrink-0 rounded-md border border-amber-300 px-3 py-1.5 font-medium"
-          >
-            Retry
-          </button>
-        </div>
+        <ErrorState title="Could not load jobs" message={error} onRetry={() => void load()} />
       )}
 
       {loading && jobs.length === 0 && !error ? (
-        <p role="status" className="py-10 text-center text-sm text-slate-500">
-          Loading jobs…
-        </p>
+        <LoadingState label="Loading jobs…" />
       ) : jobs.length === 0 && !error ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <h2 className="text-base font-semibold text-ink">
-            {hasActiveFilters ? 'No jobs match these filters' : 'No jobs yet — add a source'}
-          </h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-            {hasActiveFilters
-              ? 'Try a different search, location, or a lower minimum match.'
-              : 'Jobs you discover from your sources will appear here, ranked by resume match.'}
-          </p>
-        </div>
+        hasActiveFilters ? (
+          <NoResultsState
+            title="No jobs match these filters"
+            description="Try a different search, location, or a lower minimum match."
+            onClear={clearFilters}
+          />
+        ) : (
+          <EmptyState
+            title="No jobs yet — add a source"
+            description="Jobs you discover from your sources will appear here, ranked by resume match."
+          />
+        )
       ) : (
         <>
+          {notice && <SuccessState message={notice} />}
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-slate-500" role="status">
               {jobs.length} {jobs.length === 1 ? 'job' : 'jobs'}
@@ -267,8 +294,8 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
                 key={job.id}
                 job={job}
                 onOpen={onOpenJob ? (job) => onOpenJob(job.id) : undefined}
-                onToggleSaved={toggleSaved}
-                onHide={hideJob}
+                onToggleSaved={handleToggleSaved}
+                onHide={handleHide}
               />
             ))}
           </div>

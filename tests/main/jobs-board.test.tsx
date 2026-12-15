@@ -156,6 +156,24 @@ describe('jobs board', () => {
     )
   })
 
+  test('filtered-to-empty shows no-results state with clear filters', async () => {
+    const user = userEvent.setup()
+    installApi({
+      'jobs:query': (payload) => (payload.query ? [] : [makeJob()])
+    })
+
+    render(<Jobs />)
+    await screen.findByText('React Intern')
+
+    await user.type(screen.getByLabelText(/search jobs/i), 'zzzz')
+    expect(
+      await screen.findByRole('heading', { name: /no jobs match these filters/i })
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /clear filters/i }))
+    expect(await screen.findByText('React Intern')).toBeInTheDocument()
+  })
+
   test('empty board shows the add-a-source empty state', async () => {
     installApi()
 

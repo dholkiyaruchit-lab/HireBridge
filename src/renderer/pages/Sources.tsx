@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { JobSourceInfo, SavedSearch } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  OfflineBanner,
+  SuccessState
+} from '../components/StateViews'
 
 const SOURCE_LABELS: Record<string, string> = {
   adzuna: 'Adzuna',
@@ -68,23 +75,22 @@ export default function Sources(): React.JSX.Element {
   const [joobleKeySaved, setJoobleKeySaved] = useState(false)
   const [hunterKeySaved, setHunterKeySaved] = useState(false)
 
-  useEffect(() => {
-    let cancelled = false
-    async function load(): Promise<void> {
-      const [
-        sourcesResult,
-        searchesResult,
-        adzunaKeyResult,
-        joobleKeyResult,
-        hunterKeyResult
-      ] = await Promise.allSettled([
-        invoke('sources:list', {}),
-        invoke('savedSearches:list', {}),
-        invoke('secrets:has', { key: 'adzuna.appKey' }),
-        invoke('secrets:has', { key: 'jooble.apiKey' }),
-        invoke('secrets:has', { key: 'hunter.apiKey' })
-      ])
-      if (cancelled) return
+  async function load(): Promise<void> {
+    setLoading(true)
+    setError(null)
+    const [
+      sourcesResult,
+      searchesResult,
+      adzunaKeyResult,
+      joobleKeyResult,
+      hunterKeyResult
+    ] = await Promise.allSettled([
+      invoke('sources:list', {}),
+      invoke('savedSearches:list', {}),
+      invoke('secrets:has', { key: 'adzuna.appKey' }),
+      invoke('secrets:has', { key: 'jooble.apiKey' }),
+      invoke('secrets:has', { key: 'hunter.apiKey' })
+    ])
 
       if (sourcesResult.status === 'fulfilled') {
         setSources(sourcesResult.value)
@@ -104,12 +110,11 @@ export default function Sources(): React.JSX.Element {
       if (hunterKeyResult.status === 'fulfilled') {
         setHunterKeySaved(hunterKeyResult.value.has)
       }
-      setLoading(false)
-    }
+    setLoading(false)
+  }
+
+  useEffect(() => {
     void load()
-    return () => {
-      cancelled = true
-    }
   }, [])
 
   const discoverSources = sources
@@ -236,27 +241,24 @@ export default function Sources(): React.JSX.Element {
         </p>
       </div>
 
+      <OfflineBanner />
+
       {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
-        >
-          {error}
-        </p>
+        <ErrorState
+          title="Could not load sources"
+          message={error}
+          onRetry={() => void load()}
+        />
       )}
-      {notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
-        >
-          {notice}
-        </p>
-      )}
+      {notice && <SuccessState message={notice} />}
 
       {loading ? (
-        <p role="status" className="py-10 text-center text-sm text-slate-500">
-          Loading sources…
-        </p>
+        <LoadingState label="Loading sources…" />
+      ) : sources.length === 0 ? (
+        <EmptyState
+          title="No sources yet"
+          description="Job sources will appear here once HireBridge finishes setting up."
+        />
       ) : (
         <>
           <div className="space-y-3">

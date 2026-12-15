@@ -3,6 +3,14 @@ import type { Application, EmailRecord, Job } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
 import { applicationsToCsv, downloadCsv } from '../lib/csv'
 import StatusBadge from '../components/StatusBadge'
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  NoResultsState,
+  OfflineBanner,
+  SuccessState
+} from '../components/StateViews'
 
 type ApplicationStatus = Application['status']
 
@@ -52,19 +60,18 @@ export default function Tracker({ onOpenJob, onFollowUp }: TrackerProps): React.
   const [statusFilter, setStatusFilter] = useState<'' | ApplicationStatus>('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
 
-  useEffect(() => {
-    let cancelled = false
-
-    async function load(): Promise<void> {
-      const [appsResult, jobsResult, emailsResult, settingsResult] =
-        await Promise.allSettled([
-          invoke('applications:list', {}),
-          invoke('jobs:query', { includeHidden: true }),
-          invoke('emails:list', {}),
-          invoke('settings:get', { key: 'followup.days' })
-        ])
-      if (cancelled) return
+  async function load(): Promise<void> {
+    setLoading(true)
+    setError(null)
+    const [appsResult, jobsResult, emailsResult, settingsResult] =
+      await Promise.allSettled([
+        invoke('applications:list', {}),
+        invoke('jobs:query', { includeHidden: true }),
+        invoke('emails:list', {}),
+        invoke('settings:get', { key: 'followup.days' })
+      ])
 
       if (appsResult.status === 'fulfilled') setApplications(appsResult.value)
       else setError(errorMessage(appsResult.reason))
@@ -93,12 +100,10 @@ export default function Tracker({ onOpenJob, onFollowUp }: TrackerProps): React.
         setFollowUpDays(parseFollowUpDays(settingsResult.value.value))
       }
       setLoading(false)
-    }
+  }
 
+  useEffect(() => {
     void load()
-    return () => {
-      cancelled = true
-    }
   }, [])
 
   const visibleApplications = useMemo(
@@ -135,6 +140,7 @@ export default function Tracker({ onOpenJob, onFollowUp }: TrackerProps): React.
       setApplications((current) =>
         current.map((entry) => (entry.id === updated.id ? updated : entry))
       )
+      setNotice('Status updated.')
     } catch (updateError) {
       setError(errorMessage(updateError))
     }
@@ -187,27 +193,32 @@ export default function Tracker({ onOpenJob, onFollowUp }: TrackerProps): React.
         </div>
       </div>
 
+      <OfflineBanner />
+
       {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
-        >
-          {error}
-        </p>
+        <ErrorState
+          title="Could not load your tracker"
+          message={error}
+          onRetry={() => void load()}
+        />
       )}
+      {notice && <SuccessState message={notice} />}
 
       {loading ? (
-        <p role="status" className="py-10 text-center text-sm text-slate-500">
-          Loading applications…
-        </p>
+        <LoadingState label="Loading applications…" />
       ) : visibleApplications.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <h2 className="text-base font-semibold text-ink">No applications yet</h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-            Applications you send or mark as applied will appear here so you can track
-            replies and follow-ups.
-          </p>
-        </div>
+        applications.length === 0 ? (
+          <EmptyState
+            title="No applications yet"
+            description="Applications you send or mark as applied will appear here so you can track replies and follow-ups."
+          />
+        ) : (
+          <NoResultsState
+            title="No applications match this status"
+            description="Try a different status filter."
+            onClear={() => setStatusFilter('')}
+          />
+        )
       ) : (
         <div className="space-y-4">
           {visibleApplications.map((application) => {
