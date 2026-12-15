@@ -31,10 +31,8 @@ nsis:
   createStartMenuShortcut: true
   shortcutName: HireBridge
 
-# TODO: point owner/repo at the real GitHub repository before the first
-# public release so electron-updater checks the right releases.
 publish:
   provider: github
-  owner: hirebridge-app
-  repo: hirebridge
+  owner: dholkiyaruchit-lab
+  repo: HireBridge
   releaseType: release
