@@ -7,6 +7,10 @@ import { autoUpdater } from 'electron-updater'
 import { openDatabase } from './db/database'
 import { registerRouter } from './ipc/router'
 import { createLogger, type Logger } from './logging/logger'
+import {
+  ensureOpenCodeServer,
+  type ManagedServerProcess
+} from './ai/providers/opencode'
 import { createScheduler, type Scheduler } from './scheduler/scheduler'
 import { findContactsForJob } from './contacts/find'
 import { createKeytarSecretStore } from './secrets/secretStore'
@@ -23,6 +27,7 @@ let logger: Logger | undefined
 let database: Database.Database | undefined
 let scheduler: Scheduler | undefined
 let browserManager: BrowserManager | undefined
+let opencodeChild: ManagedServerProcess | undefined
 let mainWindow: BrowserWindow | null = null
 
 function openExternal(url: string): void {
@@ -113,6 +118,25 @@ if (!hasLock) {
     scheduler = createScheduler({ db: database, sources: built.registry })
     scheduler.start()
 
+    // Start the local OpenCode server in the background when it is installed
+    // but not running, so AI features can detect and use it automatically.
+    void ensureOpenCodeServer({
+      password: (await secrets.get('ai.apiKey')) ?? undefined
+    })
+      .then((result) => {
+        opencodeChild = result.child
+        if (result.detection.detected) {
+          logger?.info('OpenCode server ready', {
+            baseUrl: result.detection.baseUrl,
+            model: result.detection.model,
+            started: result.started
+          })
+        }
+      })
+      .catch(() => {
+        // Detection/startup is best-effort; manual provider setup still works.
+      })
+
     const router = registerRouter(database, secrets, {
       appInfo: { name: APP_NAME, version: app.getVersion(), platform: process.platform },
       scheduler,
@@ -174,6 +198,8 @@ if (!hasLock) {
   })
 
   app.on('will-quit', () => {
+    opencodeChild?.kill()
+    opencodeChild = undefined
     scheduler?.stop()
     scheduler = undefined
     void browserManager?.close()

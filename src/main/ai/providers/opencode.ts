@@ -1,3 +1,5 @@
+import { spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import {
   AIError,
   type AIProvider,
@@ -208,6 +210,101 @@ export async function detectOpenCode(
     model: null,
     message: 'OpenCode server detected.'
   }
+}
+
+export interface ManagedServerProcess {
+  kill(): void
+}
+
+export interface EnsureOpenCodeServerOptions {
+  baseUrl?: string
+  password?: string
+  fetchFn?: FetchLike
+  timeoutMs?: number
+  pollAttempts?: number
+  pollIntervalMs?: number
+  sleep?: (ms: number) => Promise<void>
+  spawnServer?: (info: {
+    baseUrl: string
+    password: string
+  }) => ManagedServerProcess | null | undefined | Promise<ManagedServerProcess | null | undefined>
+}
+
+export interface EnsureOpenCodeResult {
+  detection: OpenCodeDetection
+  started: boolean
+  password: string
+  child?: ManagedServerProcess
+}
+
+function defaultSpawnOpenCodeServer(info: {
+  baseUrl: string
+  password: string
+}): ManagedServerProcess {
+  const url = new URL(info.baseUrl)
+  const child = spawn(
+    'opencode',
+    ['serve', '--hostname', url.hostname || '127.0.0.1', '--port', url.port || '4096'],
+    {
+      env: { ...process.env, OPENCODE_SERVER_PASSWORD: info.password },
+      stdio: 'ignore',
+      windowsHide: true,
+      shell: process.platform === 'win32'
+    }
+  )
+  child.on('error', () => {
+    // Missing binary etc. — detection simply stays negative.
+  })
+  return child
+}
+
+/**
+ * Reuses a running OpenCode server when present; otherwise starts one in the
+ * background (`opencode serve`) and waits until it answers. The returned
+ * child (when we started it) should be killed on app quit; an externally
+ * started server is left alone.
+ */
+export async function ensureOpenCodeServer(
+  options: EnsureOpenCodeServerOptions = {}
+): Promise<EnsureOpenCodeResult> {
+  const baseUrl = (options.baseUrl?.trim() || DEFAULT_OPENCODE_BASE_URL).replace(/\/+$/, '')
+  const password =
+    options.password?.trim() ||
+    process.env.OPENCODE_SERVER_PASSWORD?.trim() ||
+    process.env.OPENCODE_PASSWORD?.trim() ||
+    randomBytes(18).toString('base64')
+  const fetchFn = options.fetchFn
+  const timeoutMs = options.timeoutMs
+
+  let detection = await detectOpenCode({ baseUrl, apiKey: password, fetchFn, timeoutMs })
+  if (detection.detected) {
+    return { detection, started: false, password }
+  }
+
+  let child: ManagedServerProcess | undefined
+  try {
+    const spawnServer = options.spawnServer ?? defaultSpawnOpenCodeServer
+    child = (await spawnServer({ baseUrl, password })) ?? undefined
+  } catch {
+    child = undefined
+  }
+  // In-process clients (detection/provider) fall back to this env password.
+  process.env.OPENCODE_SERVER_PASSWORD = password
+
+  const attempts = options.pollAttempts ?? 16
+  const intervalMs = options.pollIntervalMs ?? 500
+  const sleep =
+    options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)))
+
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    await sleep(intervalMs)
+    detection = await detectOpenCode({ baseUrl, apiKey: password, fetchFn, timeoutMs })
+    if (detection.detected) {
+      return { detection, started: true, password, child }
+    }
+  }
+
+  return { detection, started: true, password, child }
 }
 
 /**

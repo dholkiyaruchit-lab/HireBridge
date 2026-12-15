@@ -198,7 +198,12 @@ export function registerRouter(
   async function detectOpencodeCached(baseUrl?: string) {
     const key = baseUrl ?? ''
     const now = Date.now()
-    if (opencodeProbeCache && now - opencodeProbeCache.at < 30_000 && opencodeProbeCache.key === key) {
+    if (
+      opencodeProbeCache &&
+      opencodeProbeCache.result.detected &&
+      now - opencodeProbeCache.at < 30_000 &&
+      opencodeProbeCache.key === key
+    ) {
       return opencodeProbeCache.result
     }
     const result = await detectOpenCode({
