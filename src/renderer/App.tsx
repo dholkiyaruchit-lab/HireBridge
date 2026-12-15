@@ -5,16 +5,18 @@ import Compose from './pages/Compose'
 import JobDetail from './pages/JobDetail'
 import Jobs from './pages/Jobs'
 import Onboarding from './pages/Onboarding'
+import Roadmap from './pages/Roadmap'
 import Settings from './pages/Settings'
 import Sources from './pages/Sources'
 import Tracker from './pages/Tracker'
 import { useWizardStore } from './stores/wizard'
 
-type Page = 'jobs' | 'jobDetail' | 'compose' | 'ats' | 'tracker' | 'sources' | 'settings'
+type Page = 'jobs' | 'jobDetail' | 'compose' | 'ats' | 'roadmap' | 'tracker' | 'sources' | 'settings'
 
 const NAV_ITEMS: Array<{ key: string; label: string; page?: Page; disabled?: boolean }> = [
   { key: 'jobs', label: 'Jobs', page: 'jobs' },
   { key: 'ats', label: 'ATS check', page: 'ats' },
+  { key: 'roadmap', label: 'Roadmap', page: 'roadmap' },
   { key: 'tracker', label: 'Tracker', page: 'tracker' },
   { key: 'sources', label: 'Sources', page: 'sources' },
   { key: 'settings', label: 'Settings', page: 'settings' }
@@ -113,6 +115,7 @@ export default function App(): React.JSX.Element {
           <Compose jobId={selectedJobId} onBack={() => setPage('jobDetail')} />
         )}
         {page === 'ats' && <Ats />}
+        {page === 'roadmap' && <Roadmap />}
         {page === 'sources' && <Sources />}
         {page === 'settings' && <Settings />}
         {page === 'tracker' && (

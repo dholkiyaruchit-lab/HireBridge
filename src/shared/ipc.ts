@@ -174,6 +174,18 @@ export const learningStepSchema = z.object({
   practice: z.string()
 })
 
+export const roadmapTopicSchema = learningStepSchema
+
+export const roadmapStageSchema = z.object({
+  name: z.string(),
+  topics: z.array(roadmapTopicSchema)
+})
+
+export const roadmapSchema = z.object({
+  title: z.string(),
+  stages: z.array(roadmapStageSchema)
+})
+
 const runRequestSchema = z.object({ savedSearchId: z.number().int() }).strict()
 
 export const ipcContracts = {
@@ -254,6 +266,17 @@ export const ipcContracts = {
       })
       .strict(),
     response: z.object({ steps: z.array(learningStepSchema) })
+  },
+  'ai:roadmap': {
+    request: z
+      .object({
+        jdText: z.string().optional(),
+        jobId: z.number().int().optional(),
+        resumeId: z.number().int().optional(),
+        missingKeywords: z.array(z.string()).optional()
+      })
+      .strict(),
+    response: roadmapSchema
   },
 
   'jobs:query': {
@@ -471,3 +494,6 @@ export type SavedSearch = z.infer<typeof savedSearchSchema>
 export type RunResult = z.infer<typeof runResultSchema>
 export type ProjectIdea = z.infer<typeof projectIdeaSchema>
 export type LearningStep = z.infer<typeof learningStepSchema>
+export type RoadmapTopic = z.infer<typeof roadmapTopicSchema>
+export type RoadmapStage = z.infer<typeof roadmapStageSchema>
+export type Roadmap = z.infer<typeof roadmapSchema>
