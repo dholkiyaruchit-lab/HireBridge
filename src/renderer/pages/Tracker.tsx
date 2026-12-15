@@ -144,7 +144,7 @@ export default function Tracker({ onOpenJob, onFollowUp }: TrackerProps): React.
     <section className="mx-auto w-full max-w-5xl space-y-5 p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-ink">Tracker</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Tracker</h1>
           <p className="mt-1 text-sm text-slate-500">
             Every application in one place. Update statuses as replies come in.
           </p>
@@ -218,7 +218,7 @@ export default function Tracker({ onOpenJob, onFollowUp }: TrackerProps): React.
             return (
               <article
                 key={application.id}
-                className="rounded-xl border border-line bg-white p-5 shadow-sm"
+                className="rounded-xl border border-line bg-white p-5 shadow-card"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>

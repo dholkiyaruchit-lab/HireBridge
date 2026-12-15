@@ -42,7 +42,7 @@ export default function AtsScore({
   return (
     <section
       aria-label="ATS report"
-      className="rounded-xl border border-line bg-white p-6 shadow-sm"
+      className="rounded-xl border border-line bg-white p-6 shadow-card"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -74,7 +74,7 @@ export default function AtsScore({
         {result.checklist.map((check) => (
           <li
             key={check.id}
-            className="flex items-start gap-3 rounded-lg border border-line px-3 py-2 text-sm"
+            className="flex items-start gap-3 rounded-lg border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25"
           >
             <span
               aria-label={check.passed ? 'passed' : 'needs work'}

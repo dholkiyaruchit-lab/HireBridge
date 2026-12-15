@@ -13,7 +13,7 @@ interface StoredRoadmap {
 
 const SETTINGS_KEY = 'roadmap.state.v1'
 
-const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm'
+const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25'
 const labelClass = 'block text-xs font-medium text-slate-600'
 const primaryButtonClass =
   'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50'
@@ -193,14 +193,14 @@ export default function Roadmap(): React.JSX.Element {
   return (
     <section className="mx-auto w-full max-w-5xl space-y-5 p-8">
       <div>
-        <h1 className="text-xl font-semibold text-ink">Roadmap</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Roadmap</h1>
         <p className="mt-1 text-sm text-slate-500">
           A step-by-step path like roadmap.sh, tailored to your target job and resume
           gaps. Tick topics off as you finish them — progress is saved on this PC.
         </p>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
         <fieldset>
           <legend className="text-xs font-medium text-slate-600">Target job</legend>
           <div className="mt-2 flex flex-wrap gap-5 text-sm text-slate-700">
@@ -290,7 +290,7 @@ export default function Roadmap(): React.JSX.Element {
               id="roadmap-resume"
               value={selectedResumeId === null ? '' : String(selectedResumeId)}
               onChange={(event) => setSelectedResumeId(Number(event.target.value))}
-              className="w-64 rounded-md border border-line px-3 py-2 text-sm"
+              className="w-64 rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25"
             >
               {resumes.map((resume) => (
                 <option key={resume.id} value={resume.id}>
@@ -331,7 +331,7 @@ export default function Roadmap(): React.JSX.Element {
 
       {roadmap && (
         <div className="space-y-5">
-          <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
+          <div className="rounded-xl border border-line bg-white p-6 shadow-card">
             <h2 className="text-lg font-semibold text-ink">{roadmap.title}</h2>
             <p role="status" className="mt-2 text-sm text-slate-600">
               {doneCount}/{totalCount} topics done ({percent}%)
@@ -354,7 +354,7 @@ export default function Roadmap(): React.JSX.Element {
           {roadmap.stages.map((stage, stageIndex) => (
             <div
               key={`${stage.name}-${stageIndex}`}
-              className="rounded-xl border border-line bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-line border-l-4 border-l-accent bg-white p-6 shadow-card"
             >
               <h3 className="text-base font-semibold text-ink">
                 Stage {stageIndex + 1}: {stage.name}

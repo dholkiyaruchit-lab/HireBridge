@@ -8,7 +8,7 @@ export interface ComposeProps {
   onSent?: (result: { emailId: number; messageId: string }) => void
 }
 
-const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm'
+const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25'
 const labelClass = 'block text-xs font-medium text-slate-600'
 const primaryButtonClass =
   'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50'
@@ -73,7 +73,7 @@ export default function Compose({
             ← Back to job
           </button>
         )}
-        <h1 className="text-xl font-semibold text-ink">Compose application email</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Compose application email</h1>
         <p className="mt-1 text-sm text-slate-500">
           Review every draft before sending. Nothing is sent until you confirm.
         </p>
@@ -110,7 +110,7 @@ export default function Compose({
         </p>
       )}
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
         <label className="block text-sm" htmlFor="compose-contact">
           <span className={`${labelClass} mb-1`}>Contact</span>
           <select
@@ -217,7 +217,7 @@ export default function Compose({
         </button>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
         <label className="block text-sm" htmlFor="compose-subject">
           <span className={`${labelClass} mb-1`}>Subject</span>
           <input
@@ -265,7 +265,7 @@ export default function Compose({
         </div>
       </div>
 
-      <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-line bg-white p-6 shadow-card">
         <button
           type="button"
           onClick={requestSend}

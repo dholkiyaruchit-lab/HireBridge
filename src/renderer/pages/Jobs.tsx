@@ -27,7 +27,7 @@ const TYPE_OPTIONS: Array<{ value: '' | JobType; label: string }> = [
   { value: 'trainee', label: 'Trainee' }
 ]
 
-const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm'
+const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25'
 const labelClass = 'block text-xs font-medium text-slate-600'
 
 export interface JobsProps {
@@ -79,7 +79,7 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
     <section className="mx-auto w-full max-w-5xl space-y-5 p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-ink">Jobs</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Jobs</h1>
           <p className="mt-1 text-sm text-slate-500">
             Fresher and internship roles, ranked by how well they match your resume.
           </p>
@@ -109,7 +109,7 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
         )}
       </div>
 
-      <div className="grid gap-4 rounded-xl border border-line bg-white p-4 shadow-sm md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 rounded-xl border border-line bg-white p-4 shadow-card md:grid-cols-2 xl:grid-cols-4">
         <label className="block text-sm" htmlFor="job-search">
           <span className={`${labelClass} mb-1`}>Search jobs</span>
           <input

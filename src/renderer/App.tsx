@@ -60,10 +60,10 @@ export default function App(): React.JSX.Element {
           <img
             src={logoUrl}
             alt="HireBridge logo"
-            className="h-10 w-10 rounded-lg"
+            className="h-10 w-10 rounded-xl shadow-card ring-1 ring-line"
           />
           <div>
-            <div className="text-sm font-semibold leading-tight">HireBridge</div>
+            <div className="text-sm font-bold tracking-tight leading-tight">HireBridge</div>
             <div className="text-xs text-slate-500">Fresher job search</div>
           </div>
         </div>
@@ -82,10 +82,10 @@ export default function App(): React.JSX.Element {
                 }}
                 className={
                   active
-                    ? 'w-full rounded-md bg-surface px-3 py-2 text-left text-sm font-medium text-ink'
+                    ? 'w-full rounded-lg bg-[#0f766e]/10 px-3 py-2.5 text-left text-sm font-semibold text-[#115e59] transition-colors'
                     : item.disabled
-                      ? 'w-full cursor-default rounded-md px-3 py-2 text-left text-sm text-slate-400'
-                      : 'w-full rounded-md px-3 py-2 text-left text-sm text-slate-600 hover:bg-surface hover:text-ink'
+                      ? 'w-full cursor-default rounded-lg px-3 py-2.5 text-left text-sm text-slate-400'
+                      : 'w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-600 transition-colors hover:bg-surface hover:text-ink'
                 }
               >
                 {item.label}

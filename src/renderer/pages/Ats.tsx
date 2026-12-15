@@ -19,7 +19,7 @@ const PROFILE_OPTIONS: Array<{ value: AtsProfileId; label: string }> = [
   { value: 'bamboohr', label: 'BambooHR' }
 ]
 
-const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm'
+const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25'
 const labelClass = 'block text-xs font-medium text-slate-600'
 const primaryButtonClass =
   'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60'
@@ -186,7 +186,7 @@ export default function Ats(): React.JSX.Element {
   return (
     <section className="mx-auto w-full max-w-4xl space-y-5 p-8">
       <div>
-        <h1 className="text-xl font-semibold text-ink">ATS check</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">ATS check</h1>
         <p className="mt-1 text-sm text-slate-500">
           Deterministic, offline scoring. The detected company profile tunes the format rules
           for that application system.
@@ -213,7 +213,7 @@ export default function Ats(): React.JSX.Element {
         </div>
       )}
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
         <fieldset>
           <legend className="text-xs font-medium text-slate-600">
             Job description source
@@ -343,7 +343,7 @@ export default function Ats(): React.JSX.Element {
                       event.target.value ? Number(event.target.value) : null
                     )
                   }
-                  className="w-56 rounded-md border border-line px-3 py-2 text-sm"
+                  className="w-56 rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25"
                 >
                   {resumes
                     .filter((resume) => resume.id !== selectedResumeId)
@@ -401,7 +401,7 @@ export default function Ats(): React.JSX.Element {
       {result && (
         <>
           <AtsScore result={result} />
-          <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-line bg-white p-5 shadow-card">
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"

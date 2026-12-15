@@ -200,7 +200,7 @@ export default function JobDetail({
         </button>
       )}
 
-      <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-line bg-white p-6 shadow-card">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-xl font-semibold leading-snug text-ink">{job.title}</h1>
@@ -280,7 +280,7 @@ export default function JobDetail({
         </p>
       )}
 
-      <div className="rounded-xl border border-accent/30 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-accent/30 bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">How to apply</h2>
 
         {job.applyMethod === 'email' && (
@@ -397,7 +397,7 @@ export default function JobDetail({
         )}
       </div>
 
-      <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-line bg-white p-6 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-ink">Contacts</h2>
           <button
@@ -434,7 +434,7 @@ export default function JobDetail({
 
       <ProjectIdeas jobId={job.id} />
 
-      <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">Job description</h2>
         <div className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">
           {job.description || 'No description provided.'}

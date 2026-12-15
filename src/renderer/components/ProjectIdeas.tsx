@@ -65,7 +65,7 @@ export default function ProjectIdeas({
   return (
     <section
       aria-label="Project ideas"
-      className="rounded-xl border border-line bg-white p-6 shadow-sm"
+      className="rounded-xl border border-line bg-white p-6 shadow-card"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-ink">Project ideas</h2>

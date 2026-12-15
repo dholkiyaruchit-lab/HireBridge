@@ -22,7 +22,7 @@ const AI_PROVIDERS: Array<{ value: AiProviderId; label: string }> = [
   { value: 'opencode', label: 'OpenCode (local server)' }
 ]
 
-const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm'
+const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25'
 const labelClass = 'block text-xs font-medium text-slate-600'
 const primaryButtonClass =
   'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50'
@@ -370,7 +370,7 @@ export default function Settings(): React.JSX.Element {
   return (
     <section className="mx-auto w-full max-w-4xl space-y-5 p-8">
       <div>
-        <h1 className="text-xl font-semibold text-ink">Settings</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Settings</h1>
         <p className="mt-1 text-sm text-slate-500">
           Your profile, Gmail and AI connections, and safety limits. Everything is stored
           only on this PC.
@@ -394,7 +394,7 @@ export default function Settings(): React.JSX.Element {
         </p>
       )}
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">Profile</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="block text-sm" htmlFor="profile-name">
@@ -472,7 +472,7 @@ export default function Settings(): React.JSX.Element {
         </button>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-ink">Resumes</h2>
           <button
@@ -536,7 +536,7 @@ export default function Settings(): React.JSX.Element {
         )}
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">Gmail</h2>
         <p className="text-sm text-slate-500">
           Turn on 2-Step Verification, create an App Password for Mail at
@@ -584,7 +584,7 @@ export default function Settings(): React.JSX.Element {
         <StatusLine status={gmailStatus} />
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">AI provider (BYOK)</h2>
         <p className="text-sm text-slate-500">
           Your key stays in Windows Credential Manager and is only sent to the provider
@@ -661,7 +661,7 @@ export default function Settings(): React.JSX.Element {
         <StatusLine status={aiStatus} />
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">Email preferences</h2>
         <p className="text-sm text-slate-500">
           Your signature is appended to generated drafts in the composer (you can still
@@ -733,7 +733,7 @@ export default function Settings(): React.JSX.Element {
         </button>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">Limits</h2>
         <div className="grid gap-4 md:grid-cols-3">
           <label className="block text-sm" htmlFor="email-cap">

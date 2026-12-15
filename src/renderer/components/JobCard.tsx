@@ -29,7 +29,7 @@ export default function JobCard({
   const saved = job.savedAt !== null
 
   return (
-    <article className="rounded-xl border border-line bg-white p-5 shadow-sm">
+    <article className="rounded-2xl border border-line bg-white p-5 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lift">
       <div className="flex items-start justify-between gap-4">
         <div>
           {onOpen ? (
@@ -66,7 +66,7 @@ export default function JobCard({
         <span className="rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-slate-700">
           {TYPE_LABELS[job.jobType]}
         </span>
-        <span className="rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-slate-700">
+        <span className="rounded-full border border-[#0f766e]/30 bg-[#0f766e]/5 px-2.5 py-1 font-medium text-[#115e59]">
           {APPLY_ROUTE_LABELS[job.applyMethod]}
         </span>
         {job.salaryText && (
