@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="HireBridge logo">
+  <rect x="32" y="32" width="448" height="448" rx="104" fill="#0c2422"/>
+  <path d="M172 180 Q256 104 340 180" fill="none" stroke="#99f6e4" stroke-width="26" stroke-linecap="round"/>
+  <rect x="150" y="162" width="44" height="220" rx="16" fill="#ffffff"/>
+  <rect x="318" y="162" width="44" height="220" rx="16" fill="#ffffff"/>
+  <rect x="150" y="262" width="212" height="38" rx="14" fill="#ffffff"/>
+</svg>
