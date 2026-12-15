@@ -1,13 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="HireBridge variant B H monogram">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0f766e"/>
-      <stop offset="1" stop-color="#0c2422"/>
-    </linearGradient>
-  </defs>
-  <rect x="32" y="32" width="448" height="448" rx="104" fill="url(#bg)"/>
-  <path d="M168 176 Q256 96 344 176" fill="none" stroke="#99f6e4" stroke-width="26" stroke-linecap="round"/>
-  <rect x="166" y="168" width="38" height="208" rx="14" fill="#ffffff"/>
-  <rect x="308" y="168" width="38" height="208" rx="14" fill="#ffffff"/>
-  <rect x="166" y="248" width="180" height="34" rx="12" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="HireBridge logo concept D">
+  <rect x="32" y="32" width="448" height="448" rx="104" fill="#0c2422"/>
+  <path d="M154 200 Q256 102 358 200" fill="none" stroke="#99f6e4" stroke-width="26" stroke-linecap="round"/>
+  <rect x="154" y="188" width="38" height="196" rx="14" fill="#ffffff"/>
+  <rect x="320" y="188" width="38" height="196" rx="14" fill="#ffffff"/>
+  <rect x="154" y="268" width="204" height="34" rx="12" fill="#ffffff"/>
+  <path d="M256 174 C261 194 268 201 288 206 C268 211 261 218 256 238 C251 218 244 211 224 206 C244 201 251 194 256 174 Z" fill="#99f6e4"/>
 </svg>

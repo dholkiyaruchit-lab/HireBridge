@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="HireBridge logo concept E">
+  <rect x="32" y="32" width="448" height="448" rx="104" fill="#0c2422"/>
+  <path d="M368 112 C374 134 382 142 404 150 C382 158 374 166 368 188 C362 166 354 158 332 150 C354 142 362 134 368 112 Z" fill="#99f6e4"/>
+  <circle cx="150" cy="274" r="7" fill="#99f6e4"/>
+  <circle cx="198" cy="250" r="9" fill="#99f6e4"/>
+  <circle cx="250" cy="238" r="11" fill="#99f6e4"/>
+  <path d="M104 306 Q256 176 408 306" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round"/>
+  <rect x="172" y="246" width="15" height="60" rx="7" fill="#ffffff"/>
+  <rect x="325" y="246" width="15" height="60" rx="7" fill="#ffffff"/>
+  <rect x="84" y="292" width="344" height="28" rx="14" fill="#ffffff"/>
+  <rect x="136" y="320" width="28" height="58" rx="10" fill="#ffffff"/>
+  <rect x="348" y="320" width="28" height="58" rx="10" fill="#ffffff"/>
+</svg>
