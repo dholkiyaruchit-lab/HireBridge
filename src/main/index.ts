@@ -30,7 +30,9 @@ function openExternal(url: string): void {
 }
 
 function createWindow(): void {
+  const devIconPath = join(__dirname, '../../build/icon.png')
   const window = new BrowserWindow({
+    ...(existsSync(devIconPath) ? { icon: devIconPath } : {}),
     width: 1280,
     height: 820,
     minWidth: 980,
