@@ -131,38 +131,70 @@ export function createScheduler(options: CreateSchedulerOptions): Scheduler {
         `Source ${search.sourceId} is auto-disabled after repeated failures.`
       )
     }
-    if (source.kind === 'company') {
-      return errorResult(
-        `Source ${search.sourceId} is a company feed and cannot run saved searches.`
-      )
+    if (source.kind === 'company' && !source.fetchForCompany) {
+      return errorResult(`Source ${search.sourceId} does not support company feeds.`)
     }
     if (!search.query.keywords.trim()) {
       return errorResult(`Saved search ${savedSearchId} has no keywords.`)
+    }
+
+    // Company feeds treat keywords as comma-separated company slugs.
+    const companySlugs =
+      source.kind === 'company'
+        ? search.query.keywords
+            .split(',')
+            .map((slug) => slug.trim())
+            .filter(Boolean)
+        : []
+    if (source.kind === 'company' && companySlugs.length === 0) {
+      return errorResult(`Saved search ${savedSearchId} has no company slug.`)
     }
 
     const runAtDate = now()
     const runAt = runAtDate.toISOString()
     const day = runAt.slice(0, 10)
     const dailyCap = getSourceDailyCap(db)
-    if (getSourceDailyRequestCount(db, search.sourceId, day) >= dailyCap) {
+    const requestsNeeded = companySlugs.length > 0 ? companySlugs.length : 1
+    if (
+      getSourceDailyRequestCount(db, search.sourceId, day) + requestsNeeded >
+      dailyCap
+    ) {
       return errorResult(
         `Daily request limit reached for source ${search.sourceId} (${dailyCap} requests).`
       )
     }
-    recordSourceRequest(db, search.sourceId, day)
 
     activeSearchIds.add(savedSearchId)
     let result: RunResult = emptyResult()
     try {
-      const jobs = await source.search(search.query)
-      if (!Array.isArray(jobs)) {
-        throw new Error(`Source ${search.sourceId} returned invalid results.`)
+      let insertedTotal = 0
+      let skippedTotal = 0
+
+      if (source.kind === 'company') {
+        for (const slug of companySlugs) {
+          recordSourceRequest(db, search.sourceId, day)
+          const jobs = await source.fetchForCompany!(slug)
+          if (!Array.isArray(jobs)) {
+            throw new Error(`Source ${search.sourceId} returned invalid results.`)
+          }
+          const inserted = insertNormalizedJobs(db, search.sourceId, jobs)
+          insertedTotal += inserted.inserted
+          skippedTotal += inserted.skipped
+        }
+      } else {
+        recordSourceRequest(db, search.sourceId, day)
+        const jobs = await source.search(search.query)
+        if (!Array.isArray(jobs)) {
+          throw new Error(`Source ${search.sourceId} returned invalid results.`)
+        }
+        const inserted = insertNormalizedJobs(db, search.sourceId, jobs)
+        insertedTotal = inserted.inserted
+        skippedTotal = inserted.skipped
       }
 
-      const inserted = insertNormalizedJobs(db, search.sourceId, jobs)
       markSavedSearchRun(db, savedSearchId, runAt)
       markSourceSuccess(db, search.sourceId, runAt)
-      result = { inserted: inserted.inserted, skipped: inserted.skipped, errors: [] }
+      result = { inserted: insertedTotal, skipped: skippedTotal, errors: [] }
     } catch (error) {
       markSavedSearchRun(db, savedSearchId, runAt)
       if (isChallengeError(error)) {

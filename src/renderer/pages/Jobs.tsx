@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Job } from '../../shared/ipc'
 
 type JobType = Job['jobType']
+import { downloadCsv, jobsToCsv } from '../lib/csv'
 import JobCard from '../components/JobCard'
 import { useJobsStore } from '../stores/jobs'
 
@@ -247,9 +248,19 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
         </div>
       ) : (
         <>
-          <p className="text-sm text-slate-500" role="status">
-            {jobs.length} {jobs.length === 1 ? 'job' : 'jobs'}
-          </p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-slate-500" role="status">
+              {jobs.length} {jobs.length === 1 ? 'job' : 'jobs'}
+            </p>
+            <button
+              type="button"
+              disabled={jobs.length === 0}
+              onClick={() => downloadCsv('hirebridge-jobs.csv', jobsToCsv(jobs))}
+              className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-accent hover:text-accent disabled:opacity-50"
+            >
+              Export CSV
+            </button>
+          </div>
           <div className="space-y-4">
             {jobs.map((job) => (
               <JobCard

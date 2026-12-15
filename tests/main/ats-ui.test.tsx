@@ -194,6 +194,39 @@ describe('ATS report UI', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  test('compare mode scores the same JD against two resumes', async () => {
+    const user = userEvent.setup()
+    const api = installApi({
+      resumes: [
+        makeResume({ id: 1, name: 'strong.pdf' }),
+        makeResume({
+          id: 2,
+          name: 'design.pdf',
+          filePath: 'C:\\resumes\\design.pdf',
+          isDefault: false
+        })
+      ],
+      atsResult: (payload) =>
+        makeResult({ score: payload.resumeId === 2 ? 64 : 82 })
+    })
+
+    render(<Ats />)
+    await user.type(screen.getByLabelText(/job description/i), 'React role')
+    await user.click(screen.getByLabelText(/compare two resumes/i))
+    await user.selectOptions(screen.getByLabelText(/compare with/i), '2')
+    await user.click(screen.getByRole('button', { name: /analyze/i }))
+
+    expect(await screen.findByText('82/100')).toBeInTheDocument()
+    expect(await screen.findByText('64/100')).toBeInTheDocument()
+    expect(screen.getAllByText(/higher match/i)).toHaveLength(1)
+
+    await waitFor(() =>
+      expect(
+        callsFor(api.calls, 'ats:scoreResume').map((call) => call.payload.resumeId)
+      ).toEqual([1, 2])
+    )
+  })
+
   test('AI suggestions button is enabled when an AI key exists', async () => {
     const user = userEvent.setup()
     installApi({ hasAiKey: true })

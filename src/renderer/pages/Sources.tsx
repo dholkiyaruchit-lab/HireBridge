@@ -112,7 +112,8 @@ export default function Sources(): React.JSX.Element {
     }
   }, [])
 
-  const discoverSources = sources.filter((source) => source.type === 'discover')
+  const discoverSources = sources
+  const selectedSearchSource = sources.find((source) => source.id === searchSourceId)
 
   async function toggleSource(source: JobSourceInfo, enabled: boolean): Promise<void> {
     setError(null)
@@ -432,9 +433,19 @@ export default function Sources(): React.JSX.Element {
                   type="text"
                   value={keywords}
                   onChange={(event) => setKeywords(event.target.value)}
-                  placeholder="react developer"
+                  placeholder={
+                    selectedSearchSource?.type === 'company'
+                      ? 'acme, zeta-labs'
+                      : 'react developer'
+                  }
                   className={inputClass}
                 />
+                {selectedSearchSource?.type === 'company' && (
+                  <span className="mt-1 block text-xs text-slate-400">
+                    Company feed: enter company slugs separated by commas, e.g.
+                    acme, zeta-labs.
+                  </span>
+                )}
               </label>
 
               <label className="block text-sm" htmlFor="saved-search-location">

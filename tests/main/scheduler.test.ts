@@ -314,6 +314,59 @@ describe('scheduler source health', () => {
   })
 })
 
+describe('company feed saved searches', () => {
+  test('treats keywords as comma-separated company slugs and fetches each feed', async () => {
+    database = openDatabase(':memory:')
+    const db = database
+    upsertSource(db, {
+      id: 'greenhouse',
+      source: 'greenhouse',
+      type: 'company',
+      enabled: true,
+      config: {}
+    })
+    const search = upsertSavedSearch(db, {
+      name: 'Watchlist',
+      sourceId: 'greenhouse',
+      query: { keywords: 'acme, zeta-labs' },
+      refreshMinutes: 60
+    })
+
+    const fetchCalls: string[] = []
+    const companySource: JobSource = {
+      id: 'greenhouse',
+      kind: 'company',
+      async search() {
+        return []
+      },
+      async fetchForCompany(slug) {
+        fetchCalls.push(slug)
+        return [
+          normalizeJob(
+            {
+              title: `${slug} engineer`,
+              company: slug,
+              url: `https://boards.greenhouse.io/${slug}/jobs/1`,
+              description: 'Build things.'
+            },
+            'greenhouse'
+          )
+        ]
+      }
+    }
+    const scheduler = createScheduler({ db, sources: [companySource] })
+
+    const result = await scheduler.runSearch(search.id)
+
+    expect(fetchCalls).toEqual(['acme', 'zeta-labs'])
+    expect(result).toEqual({ inserted: 2, skipped: 0, errors: [] })
+    const count = db.prepare('SELECT COUNT(*) AS total FROM jobs').get() as {
+      total: number
+    }
+    expect(count.total).toBe(2)
+  })
+})
+
 describe('scheduler guards', () => {
   test('enforces the per-source daily request cap from settings', async () => {
     const { db, source, scheduler, search, setNow } = setup()

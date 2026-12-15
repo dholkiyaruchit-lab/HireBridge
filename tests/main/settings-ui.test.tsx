@@ -2,7 +2,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import type { Profile } from '../../src/shared/ipc'
+import type { Profile, Resume } from '../../src/shared/ipc'
 import Settings from '../../src/renderer/pages/Settings'
 
 type Payload = Record<string, unknown>
@@ -18,6 +18,22 @@ const PROFILE: Profile = {
 
 function installApi() {
   const calls: { channel: string; payload: Payload }[] = []
+  const resumes: Resume[] = [
+    {
+      id: 1,
+      name: 'strong.pdf',
+      filePath: 'C:\\resumes\\strong.pdf',
+      isDefault: true,
+      createdAt: '2026-12-14T00:00:00.000Z'
+    },
+    {
+      id: 2,
+      name: 'design.pdf',
+      filePath: 'C:\\resumes\\design.pdf',
+      isDefault: false,
+      createdAt: '2026-12-13T00:00:00.000Z'
+    }
+  ]
   const settings = new Map<string, string>([
     ['email.user', 'me@gmail.com'],
     ['ai.provider', 'openai'],
@@ -49,6 +65,19 @@ function installApi() {
         return { ok: true, message: 'Gmail connection works.' }
       case 'ai:test':
         return { ok: true, message: 'openai connection works.' }
+      case 'resumes:list':
+        return resumes
+      case 'resumes:import':
+        return {
+          id: 3,
+          name: 'new.pdf',
+          filePath: 'C:\\resumes\\new.pdf',
+          isDefault: false,
+          createdAt: '2026-12-15T00:00:00.000Z'
+        }
+      case 'resumes:setDefault':
+      case 'resumes:remove':
+        return { ok: true }
       default:
         throw new Error(`Unexpected IPC channel in test: ${channel}`)
     }
@@ -141,6 +170,26 @@ describe('settings page', () => {
             call.payload.key === 'ai.apiKey' && call.payload.value === 'sk-test-key'
         )
       ).toBe(true)
+    )
+  })
+
+  test('resume manager lists resumes, imports, and sets the default', async () => {
+    const user = userEvent.setup()
+    const api = installApi()
+
+    render(<Settings />)
+
+    expect(await screen.findByText('strong.pdf')).toBeInTheDocument()
+    expect(screen.getByText('design.pdf')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /set design\.pdf as default/i }))
+    await waitFor(() =>
+      expect(callsFor(api.calls, 'resumes:setDefault')[0]?.payload).toEqual({ id: 2 })
+    )
+
+    await user.click(screen.getByRole('button', { name: /import resume/i }))
+    await waitFor(() =>
+      expect(callsFor(api.calls, 'resumes:import')).toHaveLength(1)
     )
   })
 

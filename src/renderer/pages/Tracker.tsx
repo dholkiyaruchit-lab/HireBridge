@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Application, EmailRecord, Job } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
+import { applicationsToCsv, downloadCsv } from '../lib/csv'
 import StatusBadge from '../components/StatusBadge'
 
 type ApplicationStatus = Application['status']
@@ -149,7 +150,21 @@ export default function Tracker({ onOpenJob, onFollowUp }: TrackerProps): React.
           </p>
         </div>
 
-        <label className="block text-sm" htmlFor="tracker-status-filter">
+        <div className="flex items-end gap-3">
+          <button
+            type="button"
+            disabled={visibleApplications.length === 0}
+            onClick={() =>
+              downloadCsv(
+                'hirebridge-applications.csv',
+                applicationsToCsv(visibleApplications, jobsById)
+              )
+            }
+            className="rounded-md border border-line bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-accent hover:text-accent disabled:opacity-50"
+          >
+            Export CSV
+          </button>
+          <label className="block text-sm" htmlFor="tracker-status-filter">
           <span className="mb-1 block text-xs font-medium text-slate-600">
             Filter by status
           </span>
@@ -168,7 +183,8 @@ export default function Tracker({ onOpenJob, onFollowUp }: TrackerProps): React.
               </option>
             ))}
           </select>
-        </label>
+          </label>
+        </div>
       </div>
 
       {error && (

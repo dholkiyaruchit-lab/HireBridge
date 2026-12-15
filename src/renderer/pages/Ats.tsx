@@ -40,6 +40,9 @@ export default function Ats(): React.JSX.Element {
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null)
   const [profileOverride, setProfileOverride] = useState<'' | AtsProfileId>('')
   const [result, setResult] = useState<AtsResult | null>(null)
+  const [compareEnabled, setCompareEnabled] = useState(false)
+  const [compareResumeId, setCompareResumeId] = useState<number | null>(null)
+  const [compareResults, setCompareResults] = useState<AtsResult[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [importing, setImporting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -118,20 +121,38 @@ export default function Ats(): React.JSX.Element {
 
     setBusy(true)
     try {
-      const resumeId = selectedResumeId ?? undefined
-      const next =
-        mode === 'paste'
-          ? await invoke('ats:scoreResume', {
+      async function scoreFor(resumeId: number | null): Promise<AtsResult> {
+        const rid = resumeId ?? undefined
+        return mode === 'paste'
+          ? invoke('ats:scoreResume', {
               jdText: jdText.trim(),
-              ...(resumeId !== undefined ? { resumeId } : {}),
+              ...(rid !== undefined ? { resumeId: rid } : {}),
               ...(profile ? { profile } : {})
             })
-          : await invoke('ats:reportForJob', {
+          : invoke('ats:reportForJob', {
               jobId: selectedJobId!,
-              ...(resumeId !== undefined ? { resumeId } : {}),
+              ...(rid !== undefined ? { resumeId: rid } : {}),
               ...(profile ? { profile } : {})
             })
-      setResult(next)
+      }
+
+      if (
+        compareEnabled &&
+        selectedResumeId !== null &&
+        compareResumeId !== null &&
+        compareResumeId !== selectedResumeId
+      ) {
+        const compared = [
+          await scoreFor(selectedResumeId),
+          await scoreFor(compareResumeId)
+        ]
+        setCompareResults(compared)
+        setResult(null)
+      } else {
+        const next = await scoreFor(selectedResumeId)
+        setResult(next)
+        setCompareResults(null)
+      }
     } catch (analyzeError) {
       setError(errorMessage(analyzeError))
     } finally {
@@ -268,6 +289,52 @@ export default function Ats(): React.JSX.Element {
           </label>
         </div>
 
+        {resumes.length > 1 && (
+          <div className="flex flex-wrap items-end gap-4">
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={compareEnabled}
+                onChange={(event) => {
+                  const enabled = event.target.checked
+                  setCompareEnabled(enabled)
+                  if (enabled) {
+                    const other = resumes.find(
+                      (resume) => resume.id !== selectedResumeId
+                    )
+                    setCompareResumeId(other ? other.id : null)
+                  }
+                }}
+                className="h-4 w-4 accent-[#0f766e]"
+              />
+              Compare two resumes
+            </label>
+            {compareEnabled && (
+              <label className="block text-sm" htmlFor="ats-compare-resume">
+                <span className={`${labelClass} mb-1`}>Compare with</span>
+                <select
+                  id="ats-compare-resume"
+                  value={compareResumeId === null ? '' : String(compareResumeId)}
+                  onChange={(event) =>
+                    setCompareResumeId(
+                      event.target.value ? Number(event.target.value) : null
+                    )
+                  }
+                  className="w-56 rounded-md border border-line px-3 py-2 text-sm"
+                >
+                  {resumes
+                    .filter((resume) => resume.id !== selectedResumeId)
+                    .map((resume) => (
+                      <option key={resume.id} value={resume.id}>
+                        {resume.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
+          </div>
+        )}
+
         {error && (
           <p
             role="alert"
@@ -286,6 +353,27 @@ export default function Ats(): React.JSX.Element {
           {busy ? 'Analyzing…' : 'Analyze resume'}
         </button>
       </div>
+
+      {compareResults && (
+        <div className="grid gap-5 md:grid-cols-2">
+          {compareResults.map((compareResult, index) => {
+            const maxScore = Math.max(...compareResults.map((entry) => entry.score))
+            const isWinner =
+              compareResult.score === maxScore &&
+              compareResults.filter((entry) => entry.score === maxScore).length === 1
+            return (
+              <div key={index}>
+                <AtsScore result={compareResult} />
+                {isWinner && (
+                  <p className="mt-2 text-sm font-semibold text-emerald-700">
+                    Higher match
+                  </p>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
 
       {result && (
         <>

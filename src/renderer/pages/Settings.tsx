@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Profile } from '../../shared/ipc'
+import type { Profile, Resume } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
 
 type AiProviderId =
@@ -77,6 +77,8 @@ export default function Settings(): React.JSX.Element {
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [resumes, setResumes] = useState<Resume[]>([])
+  const [resumeBusyId, setResumeBusyId] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -143,6 +145,64 @@ export default function Settings(): React.JSX.Element {
       cancelled = true
     }
   }, [])
+
+  async function loadResumes(): Promise<void> {
+    try {
+      setResumes(await invoke('resumes:list', {}))
+    } catch {
+      // Resume manager is optional; keep the rest of Settings usable.
+    }
+  }
+
+  useEffect(() => {
+    void loadResumes()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  async function importResume(): Promise<void> {
+    setResumeBusyId('import')
+    setError(null)
+    setNotice(null)
+    try {
+      await invoke('resumes:import', { makeDefault: false })
+      await loadResumes()
+      setNotice('Resume imported.')
+    } catch (importError) {
+      setError(errorMessage(importError))
+    } finally {
+      setResumeBusyId(null)
+    }
+  }
+
+  async function setDefaultResume(id: number): Promise<void> {
+    setResumeBusyId(`default-${id}`)
+    setError(null)
+    setNotice(null)
+    try {
+      await invoke('resumes:setDefault', { id })
+      await loadResumes()
+      setNotice('Default resume updated. Match scores will recompute.')
+    } catch (defaultError) {
+      setError(errorMessage(defaultError))
+    } finally {
+      setResumeBusyId(null)
+    }
+  }
+
+  async function removeResume(id: number): Promise<void> {
+    setResumeBusyId(`remove-${id}`)
+    setError(null)
+    setNotice(null)
+    try {
+      await invoke('resumes:remove', { id })
+      await loadResumes()
+      setNotice('Resume deleted.')
+    } catch (removeError) {
+      setError(errorMessage(removeError))
+    } finally {
+      setResumeBusyId(null)
+    }
+  }
 
   async function saveProfile(): Promise<void> {
     setBusy('profile')
@@ -371,6 +431,70 @@ export default function Settings(): React.JSX.Element {
         >
           {busy === 'profile' ? 'Saving…' : 'Save profile'}
         </button>
+      </div>
+
+      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-semibold text-ink">Resumes</h2>
+          <button
+            type="button"
+            onClick={() => void importResume()}
+            disabled={resumeBusyId === 'import'}
+            className={secondaryButtonClass}
+          >
+            {resumeBusyId === 'import' ? 'Importing…' : 'Import resume'}
+          </button>
+        </div>
+        {resumes.length === 0 ? (
+          <p className="text-sm text-slate-500">
+            No resumes yet. Import a text-based PDF, DOCX, TXT, or MD file.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {resumes.map((resume) => (
+              <li
+                key={resume.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-4 py-3"
+              >
+                <div>
+                  <p className="text-sm font-medium text-ink">
+                    {resume.name}
+                    {resume.isDefault && (
+                      <span className="ml-2 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                        Default
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Added {resume.createdAt.slice(0, 10)}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  {!resume.isDefault && (
+                    <button
+                      type="button"
+                      aria-label={`Set ${resume.name} as default resume`}
+                      disabled={resumeBusyId !== null}
+                      onClick={() => void setDefaultResume(resume.id)}
+                      className={secondaryButtonClass}
+                    >
+                      Set as default
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={`Delete ${resume.name}`}
+                    disabled={resumeBusyId !== null}
+                    onClick={() => void removeResume(resume.id)}
+                    className={secondaryButtonClass}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-sm">
