@@ -52,19 +52,22 @@ export default function Ats(): React.JSX.Element {
   const [aiNotice, setAiNotice] = useState<string | null>(null)
   const [aiPlan, setAiPlan] = useState<LearningStep[] | null>(null)
   const [aiBusy, setAiBusy] = useState(false)
+  const [opencodeDetected, setOpencodeDetected] = useState(false)
 
-  const aiEnabled = aiProvider === 'ollama' || aiProvider === 'opencode' || hasAiKey
+  const aiEnabled =
+    aiProvider === 'ollama' || aiProvider === 'opencode' || hasAiKey || opencodeDetected
 
   useEffect(() => {
     let cancelled = false
 
     async function load(): Promise<void> {
-      const [resumesResult, jobsResult, providerResult, keyResult] =
+      const [resumesResult, jobsResult, providerResult, keyResult, detectResult] =
         await Promise.allSettled([
           invoke('resumes:list', {}),
           invoke('jobs:query', {}),
           invoke('settings:get', { key: 'ai.provider' }),
-          invoke('secrets:has', { key: 'ai.apiKey' })
+          invoke('secrets:has', { key: 'ai.apiKey' }),
+          invoke('ai:detectOpencode', {})
         ])
       if (cancelled) return
 
@@ -83,6 +86,9 @@ export default function Ats(): React.JSX.Element {
       }
       if (keyResult.status === 'fulfilled') {
         setHasAiKey(keyResult.value.has)
+      }
+      if (detectResult.status === 'fulfilled' && detectResult.value.detected) {
+        setOpencodeDetected(true)
       }
       setReady(true)
     }
@@ -415,6 +421,11 @@ export default function Ats(): React.JSX.Element {
                 <p className="text-sm text-slate-500">
                   Add an AI key in Settings to unlock AI suggestions. The deterministic
                   score works offline without a key.
+                </p>
+              )}
+              {aiEnabled && opencodeDetected && (
+                <p className="text-sm text-emerald-700">
+                  OpenCode detected locally — AI suggestions will use it.
                 </p>
               )}
             </div>

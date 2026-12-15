@@ -16,7 +16,7 @@ const PROFILE: Profile = {
   summary: 'Recent graduate.'
 }
 
-function installApi() {
+function installApi(options: { detect?: unknown } = {}) {
   const calls: { channel: string; payload: Payload }[] = []
   const resumes: Resume[] = [
     {
@@ -65,6 +65,15 @@ function installApi() {
         return { ok: true, message: 'Gmail connection works.' }
       case 'ai:test':
         return { ok: true, message: 'openai connection works.' }
+      case 'ai:detectOpencode':
+        return (
+          options.detect ?? {
+            detected: false,
+            baseUrl: 'http://127.0.0.1:4096',
+            model: null,
+            message: 'not running'
+          }
+        )
       case 'resumes:list':
         return resumes
       case 'resumes:import':
@@ -96,6 +105,31 @@ beforeEach(() => {
 })
 
 describe('settings page', () => {
+  test('detected OpenCode is offered and fills provider/model/base URL', async () => {
+    installApi({
+      detect: {
+        detected: true,
+        baseUrl: 'http://127.0.0.1:4096',
+        model: 'openai/gpt-test',
+        message: 'OpenCode server detected.'
+      }
+    })
+
+    render(<Settings />)
+
+    expect(
+      await screen.findByText(/opencode detected/i)
+    ).toBeInTheDocument()
+
+    const user = userEvent.setup()
+    await user.click(
+      screen.getByRole('button', { name: /use detected opencode/i })
+    )
+
+    expect(screen.getByLabelText(/ai provider/i)).toHaveValue('opencode')
+    expect(screen.getByLabelText(/model/i)).toHaveValue('openai/gpt-test')
+  })
+
   test('loads and saves the profile', async () => {
     const user = userEvent.setup()
     const api = installApi()

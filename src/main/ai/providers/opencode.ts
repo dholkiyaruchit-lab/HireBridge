@@ -59,6 +59,157 @@ function extractText(data: unknown): string | null {
   return null
 }
 
+export interface OpenCodeDetection {
+  detected: boolean
+  baseUrl: string
+  model: string | null
+  message: string
+}
+
+function modelFromProviderObject(provider: Record<string, unknown>): string | null {
+  const providerId =
+    typeof provider.id === 'string'
+      ? provider.id
+      : typeof provider.providerID === 'string'
+        ? provider.providerID
+        : null
+  if (!providerId) return null
+  const models = provider.models
+  if (Array.isArray(models)) {
+    for (const entry of models) {
+      if (entry && typeof entry === 'object') {
+        const modelId = (entry as { id?: unknown }).id
+        if (typeof modelId === 'string' && modelId) return `${providerId}/${modelId}`
+      }
+    }
+  }
+  if (models && typeof models === 'object') {
+    const firstKey = Object.keys(models as Record<string, unknown>)[0]
+    if (firstKey) return `${providerId}/${firstKey}`
+  }
+  return null
+}
+
+function extractDetectedModel(data: unknown): string | null {
+  if (!data || typeof data !== 'object') return null
+  const root = data as Record<string, unknown>
+
+  if (typeof root.providerID === 'string' && typeof root.modelID === 'string') {
+    return `${root.providerID}/${root.modelID}`
+  }
+
+  const defaults = root.default
+  if (defaults && typeof defaults === 'object' && !Array.isArray(defaults)) {
+    const entries = Object.entries(defaults as Record<string, unknown>)
+    if (entries.length > 0) {
+      const [providerId, modelValue] = entries[0]!
+      if (typeof modelValue === 'string' && modelValue) {
+        return `${providerId}/${modelValue}`
+      }
+      if (modelValue && typeof modelValue === 'object') {
+        const modelId = (modelValue as { id?: unknown }).id
+        if (typeof modelId === 'string' && modelId) return `${providerId}/${modelId}`
+      }
+    }
+  }
+
+  const lists = [root.all, root.providers, Array.isArray(data) ? data : null]
+  for (const list of lists) {
+    if (!Array.isArray(list)) continue
+    for (const entry of list) {
+      if (!entry || typeof entry !== 'object') continue
+      const model = modelFromProviderObject(entry as Record<string, unknown>)
+      if (model) return model
+    }
+  }
+  return null
+}
+
+/**
+ * Probes a local OpenCode server (`opencode serve`): health check first,
+ * then best-effort model discovery from its provider endpoints. Never throws.
+ */
+export async function detectOpenCode(
+  options: {
+    baseUrl?: string
+    apiKey?: string
+    fetchFn?: FetchLike
+    timeoutMs?: number
+  } = {}
+): Promise<OpenCodeDetection> {
+  const baseUrl = (options.baseUrl?.trim() || DEFAULT_OPENCODE_BASE_URL).replace(/\/+$/, '')
+  const password =
+    options.apiKey?.trim() ||
+    process.env.OPENCODE_SERVER_PASSWORD?.trim() ||
+    process.env.OPENCODE_PASSWORD?.trim() ||
+    ''
+  const headers = password
+    ? {
+        authorization: `Basic ${Buffer.from(`opencode:${password}`).toString('base64')}`
+      }
+    : undefined
+  const fetchFn = options.fetchFn ?? fetch
+  const timeoutMs = options.timeoutMs ?? 2000
+
+  async function get(path: string): Promise<Response | null> {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    try {
+      return await fetchFn(`${baseUrl}${path}`, { headers, signal: controller.signal })
+    } catch {
+      return null
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  const health = await get('/global/health')
+  if (!health) {
+    return {
+      detected: false,
+      baseUrl,
+      model: null,
+      message: `No OpenCode server responded at ${baseUrl}. Start it with "opencode serve".`
+    }
+  }
+  if (health.status === 401 || health.status === 403) {
+    return {
+      detected: true,
+      baseUrl,
+      model: null,
+      message: 'OpenCode server detected (password required).'
+    }
+  }
+  if (!health.ok) {
+    return {
+      detected: false,
+      baseUrl,
+      model: null,
+      message: `OpenCode server at ${baseUrl} returned HTTP ${health.status}.`
+    }
+  }
+
+  for (const path of ['/provider', '/config/providers', '/api/model/default']) {
+    const response = await get(path)
+    if (!response?.ok) continue
+    try {
+      const model = extractDetectedModel(await response.json())
+      if (model) {
+        return { detected: true, baseUrl, model, message: 'OpenCode server detected.' }
+      }
+    } catch {
+      // Try the next candidate endpoint.
+    }
+  }
+
+  return {
+    detected: true,
+    baseUrl,
+    model: null,
+    message: 'OpenCode server detected.'
+  }
+}
+
 /**
  * Talks to a locally running OpenCode server (`opencode serve`, default
  * http://127.0.0.1:4096) so HireBridge can reuse the providers/models the

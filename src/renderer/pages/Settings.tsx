@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Profile, Resume } from '../../shared/ipc'
+import type { OpenCodeDetection, Profile, Resume } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
 import { ErrorNotice, SuccessState } from '../components/StateViews'
 
@@ -66,6 +66,7 @@ export default function Settings(): React.JSX.Element {
   const [aiBaseUrl, setAiBaseUrl] = useState('')
   const [aiApiKey, setAiApiKey] = useState('')
   const [aiHasKey, setAiHasKey] = useState(false)
+  const [detectedOpenCode, setDetectedOpenCode] = useState<OpenCodeDetection | null>(null)
   const [aiStatus, setAiStatus] = useState<TestStatus>(null)
 
   const [emailCap, setEmailCap] = useState('30')
@@ -156,6 +157,23 @@ export default function Settings(): React.JSX.Element {
       if (aiKeyResult?.status === 'fulfilled') {
         setAiHasKey(aiKeyResult.value.has)
       }
+
+      try {
+        const detected = await invoke('ai:detectOpencode', {})
+        if (cancelled) return
+        if (detected.detected) {
+          setDetectedOpenCode(detected)
+          const hasKey =
+            aiKeyResult?.status === 'fulfilled' ? aiKeyResult.value.has : false
+          if (!hasKey) {
+            setAiProvider('opencode')
+            setAiBaseUrl(detected.baseUrl)
+            if (detected.model) setAiModel(detected.model)
+          }
+        }
+      } catch {
+        // Detection is best-effort; manual provider setup still works.
+      }
     }
     void load()
     return () => {
@@ -219,6 +237,14 @@ export default function Settings(): React.JSX.Element {
     } finally {
       setResumeBusyId(null)
     }
+  }
+
+  function applyDetectedOpenCode(): void {
+    if (!detectedOpenCode) return
+    setAiProvider('opencode')
+    setAiBaseUrl(detectedOpenCode.baseUrl)
+    if (detectedOpenCode.model) setAiModel(detectedOpenCode.model)
+    setNotice('OpenCode selected. Click Save AI settings to keep it.')
   }
 
   async function saveProfile(): Promise<void> {
@@ -602,8 +628,23 @@ export default function Settings(): React.JSX.Element {
         <h2 className="text-base font-semibold text-ink">AI provider (BYOK)</h2>
         <p className="text-sm text-slate-500">
           Your key stays in Windows Credential Manager and is only sent to the provider
-          you pick. Ollama runs locally and needs no key.
+          you pick. Ollama and OpenCode run locally and need no key.
         </p>
+        {detectedOpenCode && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+            <p className="text-sm text-emerald-900">
+              OpenCode detected at {detectedOpenCode.baseUrl}
+              {detectedOpenCode.model ? ` (model: ${detectedOpenCode.model})` : ''}.
+            </p>
+            <button
+              type="button"
+              onClick={applyDetectedOpenCode}
+              className={secondaryButtonClass}
+            >
+              Use detected OpenCode
+            </button>
+          </div>
+        )}
         <div className="grid gap-4 md:grid-cols-2">
           <label className="block text-sm" htmlFor="ai-provider">
             <span className={`${labelClass} mb-1`}>AI provider</span>

@@ -60,6 +60,7 @@ export default function Roadmap(): React.JSX.Element {
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null)
   const [selectedResumeId, setSelectedResumeId] = useState<number | null>(null)
   const [aiEnabled, setAiEnabled] = useState(false)
+  const [opencodeDetected, setOpencodeDetected] = useState(false)
   const [roadmap, setRoadmap] = useState<RoadmapData | null>(null)
   const [roadmapKey, setRoadmapKey] = useState('')
   const [checkedIds, setCheckedIds] = useState<string[]>([])
@@ -69,14 +70,21 @@ export default function Roadmap(): React.JSX.Element {
   useEffect(() => {
     let cancelled = false
     async function load(): Promise<void> {
-      const [resumesResult, jobsResult, providerResult, keyResult, storedResult] =
-        await Promise.allSettled([
-          invoke('resumes:list', {}),
-          invoke('jobs:query', {}),
-          invoke('settings:get', { key: 'ai.provider' }),
-          invoke('secrets:has', { key: 'ai.apiKey' }),
-          invoke('settings:get', { key: SETTINGS_KEY })
-        ])
+      const [
+        resumesResult,
+        jobsResult,
+        providerResult,
+        keyResult,
+        storedResult,
+        detectResult
+      ] = await Promise.allSettled([
+        invoke('resumes:list', {}),
+        invoke('jobs:query', {}),
+        invoke('settings:get', { key: 'ai.provider' }),
+        invoke('secrets:has', { key: 'ai.apiKey' }),
+        invoke('settings:get', { key: SETTINGS_KEY }),
+        invoke('ai:detectOpencode', {})
+      ])
       if (cancelled) return
 
       if (resumesResult.status === 'fulfilled') {
@@ -93,7 +101,10 @@ export default function Roadmap(): React.JSX.Element {
       const provider =
         providerResult.status === 'fulfilled' ? providerResult.value.value : null
       const hasKey = keyResult.status === 'fulfilled' ? keyResult.value.has : false
-      setAiEnabled(provider === 'ollama' || provider === 'opencode' || hasKey)
+      const detected =
+        detectResult.status === 'fulfilled' && detectResult.value.detected
+      if (detected) setOpencodeDetected(true)
+      setAiEnabled(provider === 'ollama' || provider === 'opencode' || hasKey || detected)
 
       if (storedResult.status === 'fulfilled') {
         const stored = parseStoredRoadmap(storedResult.value.value)
@@ -323,6 +334,11 @@ export default function Roadmap(): React.JSX.Element {
             <p className="text-sm text-slate-500">
               Add an AI key (or a local provider like Ollama/OpenCode) in Settings to
               generate a roadmap.
+            </p>
+          )}
+          {aiEnabled && opencodeDetected && (
+            <p className="text-sm text-emerald-700">
+              OpenCode detected locally — generation will use it.
             </p>
           )}
         </div>

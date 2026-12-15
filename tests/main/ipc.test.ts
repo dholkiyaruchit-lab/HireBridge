@@ -472,6 +472,69 @@ describe('typed ipc router', () => {
     expect(prompts[0]).toMatch(/no fabricated experience/i)
   })
 
+  test('ai:learningPlan falls back to a detected local OpenCode server when no key is saved', async () => {
+    database = openDatabase(':memory:')
+    const db = database
+    const resume = importResume(db, {
+      name: 'strong',
+      filePath: 'strong.pdf',
+      text: 'Built React dashboards.'
+    })
+    const fetchStub = vi.fn(async (url: string | URL | Request) => {
+      const href = String(url)
+      if (href.endsWith('/global/health')) {
+        return new Response(JSON.stringify({ healthy: true, version: '1.0.0' }), {
+          status: 200
+        })
+      }
+      if (href.endsWith('/provider')) {
+        return new Response(
+          JSON.stringify({
+            all: [{ id: 'openai', models: { 'gpt-test': { id: 'gpt-test' } } }],
+            connected: ['openai'],
+            default: { openai: 'gpt-test' }
+          }),
+          { status: 200 }
+        )
+      }
+      return new Response('{}', { status: 404 })
+    })
+    vi.stubGlobal('fetch', fetchStub)
+
+    const factoryConfigs: unknown[] = []
+    try {
+      const router = registerRouter(db, createMemorySecretStore(), {
+        aiProviderFactory: (config) => {
+          factoryConfigs.push(config)
+          return {
+            id: 'fake',
+            chat: vi.fn(async () =>
+              JSON.stringify({
+                steps: [
+                  { skill: 'docker', action: 'Learn Docker.', practice: 'Build an image.' }
+                ]
+              })
+            )
+          }
+        }
+      })
+
+      const result = (await router.handle('ai:learningPlan', {
+        jdText: 'React role with Docker',
+        resumeId: resume.id,
+        missingKeywords: ['docker']
+      })) as { steps: Array<{ skill: string }> }
+
+      expect(result.steps[0]?.skill).toBe('docker')
+      expect(factoryConfigs[0]).toMatchObject({
+        provider: 'opencode',
+        model: 'openai/gpt-test'
+      })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   test('rejects unimplemented channels cleanly', async () => {
     const { router } = makeRouter()
     await expect(router.handle('contacts:find', { jobId: 1 })).rejects.toMatchObject({

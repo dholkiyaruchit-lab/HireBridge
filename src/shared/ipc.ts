@@ -174,6 +174,13 @@ export const learningStepSchema = z.object({
   practice: z.string()
 })
 
+export const opencodeDetectionSchema = z.object({
+  detected: z.boolean(),
+  baseUrl: z.string(),
+  model: z.string().nullable(),
+  message: z.string()
+})
+
 export const roadmapTopicSchema = learningStepSchema
 
 export const roadmapStageSchema = z.object({
@@ -278,6 +285,10 @@ export const ipcContracts = {
       })
       .strict(),
     response: roadmapSchema
+  },
+  'ai:detectOpencode': {
+    request: z.object({ baseUrl: z.string().optional() }).strict(),
+    response: opencodeDetectionSchema
   },
 
   'jobs:query': {
@@ -498,3 +509,4 @@ export type LearningStep = z.infer<typeof learningStepSchema>
 export type RoadmapTopic = z.infer<typeof roadmapTopicSchema>
 export type RoadmapStage = z.infer<typeof roadmapStageSchema>
 export type Roadmap = z.infer<typeof roadmapSchema>
+export type OpenCodeDetection = z.infer<typeof opencodeDetectionSchema>

@@ -12,6 +12,7 @@ import { createAIProvider, type AIProviderConfig, type AIProviderId } from '../a
 import type { AIProvider } from '../ai/types'
 import { detectAtsProfile, scoreResume } from '../ats/engine'
 import { suggestLearningPlan } from '../ai/learningPlan'
+import { detectOpenCode } from '../ai/providers/opencode'
 import { suggestRoadmap } from '../ai/roadmap'
 import { generateEmail } from '../emails/generator'
 import {
@@ -190,6 +191,24 @@ export function registerRouter(
     opencode: ''
   }
 
+  let opencodeProbeCache:
+    | { at: number; key: string; result: Awaited<ReturnType<typeof detectOpenCode>> }
+    | undefined
+
+  async function detectOpencodeCached(baseUrl?: string) {
+    const key = baseUrl ?? ''
+    const now = Date.now()
+    if (opencodeProbeCache && now - opencodeProbeCache.at < 30_000 && opencodeProbeCache.key === key) {
+      return opencodeProbeCache.result
+    }
+    const result = await detectOpenCode({
+      baseUrl,
+      apiKey: (await secrets.get('ai.apiKey')) ?? undefined
+    })
+    opencodeProbeCache = { at: now, key, result }
+    return result
+  }
+
   async function providerForGenerate(): Promise<AIProvider> {
     const rawProvider = getSetting(db, 'ai.provider') ?? 'openai'
     const provider = (
@@ -204,6 +223,21 @@ export function registerRouter(
     const apiKey =
       provider === 'ollama' ? undefined : ((await secrets.get('ai.apiKey')) ?? undefined)
     const factory = deps.aiProviderFactory ?? createAIProvider
+
+    // No key saved for the configured provider: fall back to a locally
+    // running OpenCode server when one is detected.
+    if (provider !== 'opencode' && !apiKey) {
+      const detected = await detectOpencodeCached(baseUrl)
+      if (detected.detected) {
+        return factory({
+          provider: 'opencode',
+          apiKey: undefined,
+          model: detected.model ?? model,
+          baseUrl: detected.baseUrl
+        })
+      }
+    }
+
     return factory({ provider, apiKey, model, baseUrl })
   }
 
@@ -494,6 +528,9 @@ export function registerRouter(
     },
     'savedSearches:run': async (payload) =>
       runSavedSearch((payload as IpcRequest<'savedSearches:run'>).id),
+
+    'ai:detectOpencode': async (payload) =>
+      detectOpencodeCached((payload as IpcRequest<'ai:detectOpencode'>).baseUrl),
 
     'ai:test': async (payload) => {
       const { provider, model } = payload as IpcRequest<'ai:test'>

@@ -37,7 +37,7 @@ function makeResume(overrides: Partial<Resume> = {}): Resume {
   }
 }
 
-function installApi() {
+function installApi(options: { hasKey?: boolean; detect?: unknown } = {}) {
   const calls: { channel: string; payload: Payload }[] = []
   const settings = new Map<string, string>([['ai.provider', 'openai']])
 
@@ -54,7 +54,16 @@ function installApi() {
         settings.set(String(payload.key), String(payload.value))
         return { ok: true }
       case 'secrets:has':
-        return { has: true }
+        return { has: options.hasKey ?? true }
+      case 'ai:detectOpencode':
+        return (
+          options.detect ?? {
+            detected: false,
+            baseUrl: 'http://127.0.0.1:4096',
+            model: null,
+            message: 'not running'
+          }
+        )
       case 'ai:roadmap':
         return ROADMAP
       default:
@@ -71,6 +80,29 @@ beforeEach(() => {
 })
 
 describe('roadmap page', () => {
+  test('detected local OpenCode enables generation without an API key', async () => {
+    installApi({
+      hasKey: false,
+      detect: {
+        detected: true,
+        baseUrl: 'http://127.0.0.1:4096',
+        model: 'openai/gpt-test',
+        message: 'OpenCode server detected.'
+      }
+    })
+
+    render(<Roadmap />)
+
+    expect(await screen.findByText(/opencode detected locally/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /generate roadmap/i })).not.toHaveProperty(
+      'disabled',
+      true
+    )
+    expect(
+      screen.queryByText(/add an ai key \(or a local provider/i)
+    ).not.toBeInTheDocument()
+  })
+
   test('role-goal mode generates a roadmap without any JD', async () => {
     const user = userEvent.setup()
     const api = installApi()
