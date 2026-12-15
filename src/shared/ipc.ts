@@ -271,6 +271,7 @@ export const ipcContracts = {
     request: z
       .object({
         jdText: z.string().optional(),
+        jobTitle: z.string().optional(),
         jobId: z.number().int().optional(),
         resumeId: z.number().int().optional(),
         missingKeywords: z.array(z.string()).optional()

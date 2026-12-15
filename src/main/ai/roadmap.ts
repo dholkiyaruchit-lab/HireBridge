@@ -58,7 +58,11 @@ function buildMessages(input: SuggestRoadmapInput): ChatMessage[] {
   if (missing.length > 0) {
     userParts.push(`Missing keywords to prioritize:\n${missing.map((keyword) => `- ${keyword}`).join('\n')}`)
   }
-  userParts.push(`Job description:\n${excerpt(input.jdText)}`)
+  userParts.push(
+    input.jdText.trim()
+      ? `Job description:\n${excerpt(input.jdText)}`
+      : 'No job description provided; base the roadmap on the job title and resume gaps only.'
+  )
   userParts.push(`Resume excerpt:\n${excerpt(input.resumeText)}`)
   userParts.push('Create the roadmap as JSON only.')
 
@@ -159,8 +163,8 @@ function parseRoadmap(raw: string, fallbackTitle: string): Roadmap {
 export async function suggestRoadmap(
   input: SuggestRoadmapInput
 ): Promise<Roadmap> {
-  if (!input.jdText?.trim()) {
-    throw new Error('A job description is required to create a roadmap.')
+  if (!input.jdText?.trim() && !input.jobTitle?.trim()) {
+    throw new Error('A job description or a target role is required to create a roadmap.')
   }
   if (!input.resumeText?.trim()) {
     throw new Error('A resume is required to create a roadmap.')

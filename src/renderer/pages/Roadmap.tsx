@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Job, Resume, Roadmap as RoadmapData } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
 
-type Mode = 'paste' | 'job'
+type Mode = 'paste' | 'job' | 'role'
 
 interface StoredRoadmap {
   key: string
@@ -50,6 +50,7 @@ export default function Roadmap(): React.JSX.Element {
   const [ready, setReady] = useState(false)
   const [mode, setMode] = useState<Mode>('paste')
   const [jdText, setJdText] = useState('')
+  const [roleTitle, setRoleTitle] = useState('')
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null)
   const [selectedResumeId, setSelectedResumeId] = useState<number | null>(null)
   const [aiEnabled, setAiEnabled] = useState(false)
@@ -151,16 +152,23 @@ export default function Roadmap(): React.JSX.Element {
       setError('Choose a saved job first, then generate your roadmap.')
       return
     }
+    if (mode === 'role' && !roleTitle.trim()) {
+      setError('Enter a target role first, then generate your roadmap.')
+      return
+    }
 
     const key =
       mode === 'job'
         ? `job:${selectedJobId}`
-        : `paste:${jdText.trim().slice(0, 80)}`
+        : mode === 'role'
+          ? `role:${roleTitle.trim().toLowerCase()}`
+          : `paste:${jdText.trim().slice(0, 80)}`
 
     setBusy(true)
     try {
       const next = await invoke('ai:roadmap', {
         ...(mode === 'paste' ? { jdText: jdText.trim() } : {}),
+        ...(mode === 'role' ? { jobTitle: roleTitle.trim() } : {}),
         ...(mode === 'job' && selectedJobId !== null ? { jobId: selectedJobId } : {}),
         ...(selectedResumeId !== null ? { resumeId: selectedResumeId } : {})
       })
@@ -216,6 +224,16 @@ export default function Roadmap(): React.JSX.Element {
               />
               Use a saved job
             </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="roadmap-mode"
+                checked={mode === 'role'}
+                onChange={() => setMode('role')}
+                className="accent-[#0f766e]"
+              />
+              Role goal (no JD)
+            </label>
           </div>
         </fieldset>
 
@@ -230,6 +248,22 @@ export default function Roadmap(): React.JSX.Element {
               placeholder="Paste the job description you are preparing for…"
               className={inputClass}
             />
+          </label>
+        ) : mode === 'role' ? (
+          <label className="block text-sm" htmlFor="roadmap-role">
+            <span className={`${labelClass} mb-1`}>Target role</span>
+            <input
+              id="roadmap-role"
+              type="text"
+              value={roleTitle}
+              onChange={(event) => setRoleTitle(event.target.value)}
+              placeholder="e.g. Frontend Developer, Backend Developer, Data Analyst"
+              className={inputClass}
+            />
+            <span className="mt-1 block text-xs text-slate-400">
+              No job description needed — the roadmap is built from this role and your
+              resume gaps.
+            </span>
           </label>
         ) : (
           <label className="block text-sm" htmlFor="roadmap-job">

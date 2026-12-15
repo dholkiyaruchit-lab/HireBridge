@@ -559,21 +559,23 @@ export function registerRouter(
     },
 
     'ai:roadmap': async (payload) => {
-      const { jdText, jobId, resumeId, missingKeywords } =
+      const { jdText, jobTitle: requestedJobTitle, jobId, resumeId, missingKeywords } =
         payload as IpcRequest<'ai:roadmap'>
 
       let jd = jdText ?? ''
-      let jobTitle: string | undefined
+      let jobTitle = requestedJobTitle?.trim() || undefined
       if (jobId !== undefined) {
         const job = db
           .prepare('SELECT title, description FROM jobs WHERE id = ?')
           .get(jobId) as { title: string; description: string } | undefined
         if (!job) throw new Error(`Job not found: ${jobId}`)
-        jobTitle = job.title
+        jobTitle = jobTitle ?? job.title
         if (!jd.trim()) jd = job.description
       }
-      if (!jd.trim()) {
-        throw new Error('Paste a job description or choose a saved job first.')
+      if (!jd.trim() && !jobTitle) {
+        throw new Error(
+          'Paste a job description, choose a saved job, or enter a target role first.'
+        )
       }
 
       const resume =

@@ -71,6 +71,23 @@ beforeEach(() => {
 })
 
 describe('roadmap page', () => {
+  test('role-goal mode generates a roadmap without any JD', async () => {
+    const user = userEvent.setup()
+    const api = installApi()
+
+    render(<Roadmap />)
+    await user.click(screen.getByLabelText(/role goal/i))
+    await user.type(screen.getByLabelText(/target role/i), 'Backend Developer')
+    await user.click(screen.getByRole('button', { name: /generate roadmap/i }))
+
+    expect(await screen.findByText('Frontend Developer Roadmap')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        api.calls.find((call) => call.channel === 'ai:roadmap')?.payload
+      ).toMatchObject({ jobTitle: 'Backend Developer' })
+    )
+  })
+
   test('generates staged topics and persists checkbox progress', async () => {
     const user = userEvent.setup()
     const api = installApi()

@@ -79,6 +79,38 @@ describe('suggestRoadmap', () => {
     expect(roadmap.stages).toHaveLength(3)
   })
 
+  test('works from a role title alone, without a job description', async () => {
+    const provider = new FakeProvider(ROADMAP_JSON)
+
+    const roadmap = await suggestRoadmap({
+      provider,
+      jobTitle: 'Backend Developer',
+      jdText: '',
+      resumeText: BASE_INPUT.resumeText,
+      missingKeywords: ['docker']
+    })
+
+    expect(roadmap.stages).toHaveLength(3)
+    const prompt = (provider.calls[0]?.messages ?? [])
+      .map((message) => message.content)
+      .join('\n')
+    expect(prompt).toContain('Backend Developer')
+    expect(prompt).toMatch(/no job description/i)
+  })
+
+  test('requires a JD or a target role', async () => {
+    const provider = new FakeProvider(ROADMAP_JSON)
+
+    await expect(
+      suggestRoadmap({
+        provider,
+        jobTitle: '',
+        jdText: ' ',
+        resumeText: BASE_INPUT.resumeText
+      })
+    ).rejects.toThrow(/job description|target role/i)
+  })
+
   test('invalid JSON fails with AIError bad_response', async () => {
     const provider = new FakeProvider('learn these topics in order...')
 
