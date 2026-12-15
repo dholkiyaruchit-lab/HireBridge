@@ -466,6 +466,28 @@ export function registerRouter(
     'savedSearches:run': async (payload) =>
       runSavedSearch((payload as IpcRequest<'savedSearches:run'>).id),
 
+    'ai:test': async (payload) => {
+      const { provider, model } = payload as IpcRequest<'ai:test'>
+      try {
+        const apiKey =
+          provider === 'ollama'
+            ? undefined
+            : ((await secrets.get('ai.apiKey')) ?? undefined)
+        const baseUrl = getSetting(db, 'ai.baseUrl')?.trim() || undefined
+        const factory = deps.aiProviderFactory ?? createAIProvider
+        const providerInstance = factory({ provider, apiKey, model, baseUrl })
+        await providerInstance.chat([{ role: 'user', content: 'ping' }], {
+          json: false
+        })
+        return { ok: true, message: `${provider} connection works.` }
+      } catch (error) {
+        return {
+          ok: false,
+          message: error instanceof Error ? error.message : String(error)
+        }
+      }
+    },
+
     'wizard:gmailTest': async (payload) => {
       const { user, appPassword } = payload as IpcRequest<'wizard:gmailTest'>
       try {

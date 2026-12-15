@@ -407,6 +407,33 @@ describe('typed ipc router', () => {
     expect(listed.map((idea) => idea.title)).toEqual(['Task Board App'])
   })
 
+  test('wires ai:test against the injected provider factory', async () => {
+    database = openDatabase(':memory:')
+    const db = database
+
+    const okRouter = registerRouter(db, createMemorySecretStore(), {
+      aiProviderFactory: () => ({
+        id: 'fake',
+        chat: vi.fn(async () => 'pong')
+      })
+    })
+    expect(
+      await okRouter.handle('ai:test', { provider: 'openai', model: 'gpt-test' })
+    ).toEqual({ ok: true, message: 'openai connection works.' })
+
+    const failRouter = registerRouter(db, createMemorySecretStore(), {
+      aiProviderFactory: () => ({
+        id: 'fake',
+        chat: vi.fn(async () => {
+          throw new Error('401 bad key')
+        })
+      })
+    })
+    expect(
+      await failRouter.handle('ai:test', { provider: 'openai', model: 'gpt-test' })
+    ).toMatchObject({ ok: false, message: expect.stringContaining('401') })
+  })
+
   test('rejects unimplemented channels cleanly', async () => {
     const { router } = makeRouter()
     await expect(router.handle('contacts:find', { jobId: 1 })).rejects.toMatchObject({

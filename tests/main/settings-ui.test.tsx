@@ -1,0 +1,167 @@
+// @vitest-environment jsdom
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import type { Profile } from '../../src/shared/ipc'
+import Settings from '../../src/renderer/pages/Settings'
+
+type Payload = Record<string, unknown>
+
+const PROFILE: Profile = {
+  name: 'Ruchit Example',
+  email: 'ruchi@example.com',
+  phone: '+91 98765 43210',
+  links: 'https://github.com/example',
+  headline: 'Fresher frontend developer',
+  summary: 'Recent graduate.'
+}
+
+function installApi() {
+  const calls: { channel: string; payload: Payload }[] = []
+  const settings = new Map<string, string>([
+    ['email.user', 'me@gmail.com'],
+    ['ai.provider', 'openai'],
+    ['ai.model', 'gpt-4o-mini'],
+    ['email.dailyCap', '30'],
+    ['followup.days', '5'],
+    ['source.dailyCap', '50']
+  ])
+  let profile = { ...PROFILE }
+
+  const invoke = vi.fn(async (channel: string, payload: Payload) => {
+    calls.push({ channel, payload })
+    switch (channel) {
+      case 'profile:get':
+        return profile
+      case 'profile:set':
+        profile = { ...profile, ...(payload as Partial<Profile>) }
+        return profile
+      case 'settings:get':
+        return { value: settings.get(String(payload.key)) ?? null }
+      case 'settings:set':
+        settings.set(String(payload.key), String(payload.value))
+        return { ok: true }
+      case 'secrets:has':
+        return { has: false }
+      case 'secrets:set':
+        return { ok: true }
+      case 'wizard:gmailTest':
+        return { ok: true, message: 'Gmail connection works.' }
+      case 'ai:test':
+        return { ok: true, message: 'openai connection works.' }
+      default:
+        throw new Error(`Unexpected IPC channel in test: ${channel}`)
+    }
+  })
+
+  window.api = { invoke } as unknown as Window['api']
+  return { calls, settings, invoke }
+}
+
+function callsFor(calls: { channel: string; payload: Payload }[], channel: string) {
+  return calls.filter((call) => call.channel === channel)
+}
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+})
+
+describe('settings page', () => {
+  test('loads and saves the profile', async () => {
+    const user = userEvent.setup()
+    const api = installApi()
+
+    render(<Settings />)
+
+    const nameInput = await screen.findByLabelText(/full name/i)
+    expect(nameInput).toHaveValue('Ruchit Example')
+
+    await user.clear(nameInput)
+    await user.type(nameInput, 'Ruchit Updated')
+    await user.click(screen.getByRole('button', { name: /save profile/i }))
+
+    await waitFor(() =>
+      expect(callsFor(api.calls, 'profile:set')[0]?.payload).toMatchObject({
+        name: 'Ruchit Updated'
+      })
+    )
+    expect(await screen.findByText(/profile saved/i)).toBeInTheDocument()
+  })
+
+  test('tests Gmail and saves Gmail settings', async () => {
+    const user = userEvent.setup()
+    const api = installApi()
+
+    render(<Settings />)
+    const gmailInput = await screen.findByLabelText(/gmail address/i)
+    expect(gmailInput).toHaveValue('me@gmail.com')
+
+    await user.type(screen.getByLabelText(/app password/i), 'abcd efgh ijkl mnop')
+    await user.click(screen.getByRole('button', { name: /test connection/i }))
+    expect(await screen.findByText(/gmail connection works/i)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /save gmail/i }))
+    await waitFor(() => {
+      expect(
+        callsFor(api.calls, 'settings:set').some(
+          (call) =>
+            call.payload.key === 'email.user' && call.payload.value === 'me@gmail.com'
+        )
+      ).toBe(true)
+      expect(
+        callsFor(api.calls, 'secrets:set').some(
+          (call) => call.payload.key === 'gmail.appPassword'
+        )
+      ).toBe(true)
+    })
+  })
+
+  test('tests the AI provider and saves AI settings', async () => {
+    const user = userEvent.setup()
+    const api = installApi()
+
+    render(<Settings />)
+    expect(await screen.findByLabelText(/model/i)).toHaveValue('gpt-4o-mini')
+
+    await user.click(screen.getByRole('button', { name: /test ai/i }))
+    await waitFor(() =>
+      expect(callsFor(api.calls, 'ai:test')[0]?.payload).toEqual({
+        provider: 'openai',
+        model: 'gpt-4o-mini'
+      })
+    )
+    expect(await screen.findByText(/openai connection works/i)).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/ai api key/i), 'sk-test-key')
+    await user.click(screen.getByRole('button', { name: /save ai settings/i }))
+    await waitFor(() =>
+      expect(
+        callsFor(api.calls, 'secrets:set').some(
+          (call) =>
+            call.payload.key === 'ai.apiKey' && call.payload.value === 'sk-test-key'
+        )
+      ).toBe(true)
+    )
+  })
+
+  test('saves daily caps and follow-up window', async () => {
+    const user = userEvent.setup()
+    const api = installApi()
+
+    render(<Settings />)
+    const capInput = await screen.findByLabelText(/daily email cap/i)
+    expect(capInput).toHaveValue(30)
+
+    await user.clear(capInput)
+    await user.type(capInput, '20')
+    await user.click(screen.getByRole('button', { name: /save limits/i }))
+
+    await waitFor(() =>
+      expect(
+        callsFor(api.calls, 'settings:set').some(
+          (call) => call.payload.key === 'email.dailyCap' && call.payload.value === '20'
+        )
+      ).toBe(true)
+    )
+  })
+})
