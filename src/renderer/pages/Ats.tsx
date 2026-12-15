@@ -23,7 +23,7 @@ const PROFILE_OPTIONS: Array<{ value: AtsProfileId; label: string }> = [
 const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25'
 const labelClass = 'block text-xs font-medium text-slate-600'
 const primaryButtonClass =
-  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60'
+  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-[#115e59] disabled:opacity-60'
 const secondaryButtonClass =
   'rounded-md border border-line px-4 py-2 text-sm font-medium text-slate-700 hover:border-accent hover:text-accent disabled:opacity-60'
 
@@ -195,7 +195,7 @@ export default function Ats(): React.JSX.Element {
       </div>
 
       {ready && resumes.length === 0 && (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6">
           <h2 className="text-base font-semibold text-ink">
             Add a resume to get matched scores
           </h2>
@@ -214,7 +214,7 @@ export default function Ats(): React.JSX.Element {
         </div>
       )}
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
         <fieldset>
           <legend className="text-xs font-medium text-slate-600">
             Job description source
@@ -399,7 +399,7 @@ export default function Ats(): React.JSX.Element {
       {result && (
         <>
           <AtsScore result={result} />
-          <div className="rounded-xl border border-line bg-white p-5 shadow-card">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"

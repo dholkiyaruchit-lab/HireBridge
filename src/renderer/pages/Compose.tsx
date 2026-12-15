@@ -17,7 +17,7 @@ export interface ComposeProps {
 const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25'
 const labelClass = 'block text-xs font-medium text-slate-600'
 const primaryButtonClass =
-  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50'
+  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-[#115e59] disabled:opacity-50'
 const secondaryButtonClass =
   'rounded-md border border-line px-4 py-2 text-sm font-medium text-slate-700 hover:border-accent hover:text-accent disabled:opacity-50'
 
@@ -95,7 +95,7 @@ export default function Compose({
         <SuccessState message={`Email sent! Message ID: ${successMessageId}`} />
       )}
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
         <label className="block text-sm" htmlFor="compose-contact">
           <span className={`${labelClass} mb-1`}>Contact</span>
           <select
@@ -202,7 +202,7 @@ export default function Compose({
         </button>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
         <label className="block text-sm" htmlFor="compose-subject">
           <span className={`${labelClass} mb-1`}>Subject</span>
           <input
@@ -250,7 +250,7 @@ export default function Compose({
         </div>
       </div>
 
-      <div className="rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="rounded-2xl border border-line bg-white p-6 shadow-card">
         <button
           type="button"
           onClick={requestSend}

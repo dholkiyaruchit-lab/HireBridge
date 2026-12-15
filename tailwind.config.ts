@@ -5,14 +5,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#101828',
-        surface: '#f7f8fa',
-        line: '#e4e7ec',
-        accent: '#0f766e'
+        ink: '#17211D',
+        surface: '#F6F3EC',
+        line: '#E6DFCE',
+        accent: '#0F766E',
+        pine: '#0C2422',
+        pineLight: '#134E4A',
+        paper: '#F6F3EC'
       },
       boxShadow: {
-        card: '0 1px 3px rgb(16 24 40 / 0.06), 0 1px 2px rgb(16 24 40 / 0.04)',
-        lift: '0 8px 20px rgb(16 24 40 / 0.10)'
+        card: '0 1px 2px rgb(23 33 29 / 0.05), 0 10px 28px rgb(23 33 29 / 0.06)',
+        lift: '0 4px 8px rgb(23 33 29 / 0.06), 0 16px 36px rgb(23 33 29 / 0.12)'
       },
       fontFamily: {
         sans: ['"Segoe UI Variable"', 'Segoe UI', 'system-ui', 'sans-serif']

@@ -27,9 +27,17 @@ export default function JobCard({
   onHide
 }: JobCardProps): React.JSX.Element {
   const saved = job.savedAt !== null
+  const tierClass =
+    job.matchScore === null
+      ? 'border-l-line'
+      : job.matchScore >= 80
+        ? 'border-l-accent'
+        : job.matchScore >= 50
+          ? 'border-l-amber-400'
+          : 'border-l-slate-300'
 
   return (
-    <article className="rounded-2xl border border-line bg-white p-5 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lift">
+    <article className={`rounded-2xl border border-line border-l-4 ${tierClass} bg-white p-5 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lift`}>
       <div className="flex items-start justify-between gap-4">
         <div>
           {onOpen ? (

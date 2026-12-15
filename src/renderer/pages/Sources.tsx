@@ -36,7 +36,7 @@ const REFRESH_OPTIONS = [
 const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25'
 const labelClass = 'block text-xs font-medium text-slate-600'
 const primaryButtonClass =
-  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50'
+  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-[#115e59] disabled:opacity-50'
 const secondaryButtonClass =
   'rounded-md border border-line px-4 py-2 text-sm font-medium text-slate-700 hover:border-accent hover:text-accent disabled:opacity-50'
 
@@ -265,7 +265,7 @@ export default function Sources(): React.JSX.Element {
             {sources.map((source) => (
               <div
                 key={source.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white p-4 shadow-card"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 shadow-card"
               >
                 <div>
                   <p className="text-sm font-semibold text-ink">
@@ -302,7 +302,7 @@ export default function Sources(): React.JSX.Element {
             ))}
           </div>
 
-          <div className="grid gap-4 rounded-xl border border-line bg-white p-5 shadow-card md:grid-cols-2">
+          <div className="grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-card md:grid-cols-2">
             <div>
               <h2 className="text-sm font-semibold text-ink">Adzuna API key</h2>
               <p className="mt-1 text-xs text-slate-500">
@@ -396,7 +396,7 @@ export default function Sources(): React.JSX.Element {
             </div>
           </div>
 
-          <div className="rounded-xl border border-line bg-white p-5 shadow-card">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
             <h2 className="text-base font-semibold text-ink">Saved searches</h2>
 
             <div className="mt-4 grid gap-4 md:grid-cols-2">

@@ -65,7 +65,7 @@ export default function ProjectIdeas({
   return (
     <section
       aria-label="Project ideas"
-      className="rounded-xl border border-line bg-white p-6 shadow-card"
+      className="rounded-2xl border border-line bg-white p-6 shadow-card"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-ink">Project ideas</h2>
@@ -74,7 +74,7 @@ export default function ProjectIdeas({
             type="button"
             onClick={() => void suggest()}
             disabled={busy || suggestDisabled}
-            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-[#115e59] disabled:opacity-50"
           >
             {busy ? 'Suggesting…' : 'Suggest projects'}
           </button>

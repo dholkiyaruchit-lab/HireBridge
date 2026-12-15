@@ -26,7 +26,7 @@ const AI_PROVIDERS: Array<{ value: AiProviderId; label: string }> = [
 const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25'
 const labelClass = 'block text-xs font-medium text-slate-600'
 const primaryButtonClass =
-  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50'
+  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-[#115e59] disabled:opacity-50'
 const secondaryButtonClass =
   'rounded-md border border-line px-4 py-2 text-sm font-medium text-slate-700 hover:border-accent hover:text-accent disabled:opacity-50'
 
@@ -396,7 +396,7 @@ export default function Settings(): React.JSX.Element {
       {error && <ErrorNotice message={error} />}
       {notice && <SuccessState message={notice} />}
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">Profile</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="block text-sm" htmlFor="profile-name">
@@ -480,7 +480,7 @@ export default function Settings(): React.JSX.Element {
         </button>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-ink">Resumes</h2>
           <button
@@ -544,7 +544,7 @@ export default function Settings(): React.JSX.Element {
         )}
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">Gmail</h2>
         <p className="text-sm text-slate-500">
           Turn on 2-Step Verification, create an App Password for Mail at
@@ -598,7 +598,7 @@ export default function Settings(): React.JSX.Element {
         <StatusLine status={gmailStatus} />
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">AI provider (BYOK)</h2>
         <p className="text-sm text-slate-500">
           Your key stays in Windows Credential Manager and is only sent to the provider
@@ -675,7 +675,7 @@ export default function Settings(): React.JSX.Element {
         <StatusLine status={aiStatus} />
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">Email preferences</h2>
         <p className="text-sm text-slate-500">
           Your signature is appended to generated drafts in the composer (you can still
@@ -747,7 +747,7 @@ export default function Settings(): React.JSX.Element {
         </button>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
         <h2 className="text-base font-semibold text-ink">Limits</h2>
         <div className="grid gap-4 md:grid-cols-3">
           <label className="block text-sm" htmlFor="email-cap">

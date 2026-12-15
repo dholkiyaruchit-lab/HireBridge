@@ -186,7 +186,7 @@ export default function Onboarding({
 
             {currentKey === 'resume' && (
               <div className="space-y-4">
-                <div className="rounded-xl border border-dashed border-slate-300 bg-surface p-6 text-center">
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-surface p-6 text-center">
                   <p className="text-sm font-medium">PDF, DOCX, TXT or MD</p>
                   <p className="mt-1 text-xs text-slate-500">
                     Text-based files work best. Scanned PDFs cannot be read.

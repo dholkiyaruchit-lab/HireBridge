@@ -22,7 +22,7 @@ const SETTINGS_KEY = 'roadmap.state.v1'
 const inputClass = 'w-full rounded-md border border-line px-3 py-2 text-sm transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25'
 const labelClass = 'block text-xs font-medium text-slate-600'
 const primaryButtonClass =
-  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50'
+  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-[#115e59] disabled:opacity-50'
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -206,7 +206,7 @@ export default function Roadmap(): React.JSX.Element {
         </p>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
         <fieldset>
           <legend className="text-xs font-medium text-slate-600">Target job</legend>
           <div className="mt-2 flex flex-wrap gap-5 text-sm text-slate-700">
@@ -341,7 +341,7 @@ export default function Roadmap(): React.JSX.Element {
 
       {roadmap && (
         <div className="space-y-5">
-          <div className="rounded-xl border border-line bg-white p-6 shadow-card">
+          <div className="rounded-2xl border border-line bg-white p-6 shadow-card">
             <h2 className="text-lg font-semibold text-ink">{roadmap.title}</h2>
             <p role="status" className="mt-2 text-sm text-slate-600 tabular-nums">
               {doneCount}/{totalCount} topics done ({percent}%)

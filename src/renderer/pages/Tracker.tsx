@@ -229,7 +229,7 @@ export default function Tracker({ onOpenJob, onFollowUp }: TrackerProps): React.
             return (
               <article
                 key={application.id}
-                className="rounded-xl border border-line bg-white p-5 shadow-card"
+                className="rounded-2xl border border-line bg-white p-5 shadow-card"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -293,7 +293,7 @@ export default function Tracker({ onOpenJob, onFollowUp }: TrackerProps): React.
                     <button
                       type="button"
                       onClick={() => onFollowUp?.(draft)}
-                      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white hover:opacity-90"
+                      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-[#115e59]"
                     >
                       Follow up
                     </button>

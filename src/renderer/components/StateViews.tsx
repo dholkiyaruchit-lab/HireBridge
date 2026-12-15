@@ -149,7 +149,7 @@ function AlertShell({
   children?: React.ReactNode
 }): React.JSX.Element {
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-xl border p-4 shadow-card">
+    <div role="alert" className="flex items-start gap-3 rounded-2xl border p-4 shadow-card">
       <SymbolBadge symbol={symbol} tone={tone} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{title}</p>
@@ -169,7 +169,7 @@ export function ErrorState({
   onRetry?: () => void
 }): React.JSX.Element {
   return (
-    <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 shadow-card">
+    <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-card">
       <div className="flex items-start gap-3">
         <SymbolBadge symbol="!" tone="border-rose-200 bg-white text-rose-700" />
         <div className="min-w-0 flex-1">
@@ -242,7 +242,7 @@ export function OfflineBanner(): React.JSX.Element | null {
   return (
     <div
       role="status"
-      className="flex items-center gap-3 rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-700 shadow-card"
+      className="flex items-center gap-3 rounded-2xl border border-slate-300 bg-white p-3 text-sm text-slate-700 shadow-card"
     >
       <SymbolBadge symbol="≋" tone="border-slate-300 bg-surface text-slate-500" />
       <p>
@@ -263,7 +263,7 @@ export function SuccessState({
   return (
     <div
       role="status"
-      className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 shadow-card"
+      className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-card"
     >
       <SymbolBadge symbol="✓" tone="border-emerald-200 bg-white text-emerald-700" />
       <p className="flex-1 text-sm text-emerald-900">{message}</p>

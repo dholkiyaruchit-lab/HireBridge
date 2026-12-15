@@ -118,16 +118,16 @@ export default function App(): React.JSX.Element {
 
   return (
     <div className="flex h-full bg-surface text-ink">
-      <aside className="flex w-60 shrink-0 flex-col border-r border-line bg-white px-4 py-5">
+      <aside className="flex w-60 shrink-0 flex-col border-r border-black/20 bg-pine px-4 py-5 text-teal-50">
         <div className="flex items-center gap-3 px-2">
           <img
             src={logoUrl}
             alt="HireBridge logo"
-            className="h-10 w-10 rounded-xl shadow-card ring-1 ring-line"
+            className="h-10 w-10 rounded-xl shadow-lift ring-1 ring-white/20"
           />
           <div>
-            <div className="text-sm font-bold tracking-tight leading-tight">HireBridge</div>
-            <div className="text-xs text-slate-500">Fresher job search</div>
+            <div className="text-sm font-bold tracking-tight leading-tight text-white">HireBridge</div>
+            <div className="text-xs text-teal-100/60">Fresher job search</div>
           </div>
         </div>
 
@@ -146,10 +146,10 @@ export default function App(): React.JSX.Element {
                 }}
                 className={
                   active
-                    ? 'flex w-full items-center gap-2.5 rounded-lg bg-[#0f766e]/10 px-3 py-2.5 text-left text-sm font-semibold text-[#115e59] transition-colors'
+                    ? 'flex w-full items-center gap-2.5 rounded-lg bg-white px-3 py-2.5 text-left text-sm font-bold text-pine shadow-card transition-colors'
                     : item.disabled
-                      ? 'flex w-full cursor-default items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-slate-400'
-                      : 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-slate-600 transition-colors hover:bg-surface hover:text-ink'
+                      ? 'flex w-full cursor-default items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-teal-100/40'
+                      : 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-teal-50/75 transition-colors hover:bg-white/10 hover:text-white'
                 }
               >
                 <NavIcon icon={item.key} />
@@ -159,7 +159,7 @@ export default function App(): React.JSX.Element {
           })}
         </nav>
 
-        <div className="mt-auto rounded-lg border border-line bg-surface p-3 text-xs leading-relaxed text-slate-600">
+        <div className="mt-auto rounded-xl border border-white/10 bg-white/5 p-3 text-xs leading-relaxed text-teal-50/70">
           Runs on your PC. Your API keys, resume, and emails stay local.
         </div>
       </aside>

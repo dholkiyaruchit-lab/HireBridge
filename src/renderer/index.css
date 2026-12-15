@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  color: #101828;
-  background: #f7f8fa;
+  color: #17211d;
+  background: #f6f3ec;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -36,7 +36,7 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: #d0d5dd;
+  background: #cfc8b0;
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: content-box;

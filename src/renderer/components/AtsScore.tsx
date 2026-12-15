@@ -42,7 +42,7 @@ export default function AtsScore({
   return (
     <section
       aria-label="ATS report"
-      className="rounded-xl border border-line bg-white p-6 shadow-card"
+      className="rounded-2xl border border-line bg-white p-6 shadow-card"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
