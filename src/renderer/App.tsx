@@ -22,6 +22,69 @@ const NAV_ITEMS: Array<{ key: string; label: string; page?: Page; disabled?: boo
   { key: 'settings', label: 'Settings', page: 'settings' }
 ]
 
+function NavIcon({ icon }: { icon: string }): React.JSX.Element {
+  const common = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.7,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    className: 'h-[18px] w-[18px] shrink-0',
+    'aria-hidden': true
+  }
+  switch (icon) {
+    case 'ats':
+      return (
+        <svg {...common}>
+          <rect x="6" y="4" width="12" height="17" rx="2" />
+          <path d="M9 4a3 3 0 0 1 6 0" />
+          <path d="m9.5 13.5 2 2 3.5-4" />
+        </svg>
+      )
+    case 'roadmap':
+      return (
+        <svg {...common}>
+          <circle cx="6" cy="19" r="2.5" />
+          <circle cx="18" cy="5" r="2.5" />
+          <path d="M8.5 19H15a4 4 0 0 0 0-8h-6" strokeDasharray="3 3" />
+        </svg>
+      )
+    case 'tracker':
+      return (
+        <svg {...common}>
+          <path d="M3 6h12M3 12h12M3 18h7" />
+          <path d="m16 18 2 2 4-4" />
+        </svg>
+      )
+    case 'sources':
+      return (
+        <svg {...common}>
+          <ellipse cx="12" cy="5.5" rx="8" ry="3" />
+          <path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13" />
+          <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+        </svg>
+      )
+    case 'settings':
+      return (
+        <svg {...common}>
+          <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" />
+          <circle cx="15" cy="7" r="2.5" />
+          <circle cx="9" cy="12" r="2.5" />
+          <circle cx="17" cy="17" r="2.5" />
+        </svg>
+      )
+    default:
+      return (
+        <svg {...common}>
+          <rect x="3" y="7" width="18" height="13" rx="2" />
+          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          <path d="M3 13h18" />
+        </svg>
+      )
+  }
+}
+
 export default function App(): React.JSX.Element {
   const wizardReady = useWizardStore((state) => state.ready)
   const wizardFinished = useWizardStore((state) => state.finished)
@@ -76,18 +139,20 @@ export default function App(): React.JSX.Element {
                 key={item.key}
                 type="button"
                 disabled={item.disabled}
+                aria-current={active ? 'page' : undefined}
                 title={item.disabled ? 'Coming soon in setup' : undefined}
                 onClick={() => {
                   if (item.page) setPage(item.page)
                 }}
                 className={
                   active
-                    ? 'w-full rounded-lg bg-[#0f766e]/10 px-3 py-2.5 text-left text-sm font-semibold text-[#115e59] transition-colors'
+                    ? 'flex w-full items-center gap-2.5 rounded-lg bg-[#0f766e]/10 px-3 py-2.5 text-left text-sm font-semibold text-[#115e59] transition-colors'
                     : item.disabled
-                      ? 'w-full cursor-default rounded-lg px-3 py-2.5 text-left text-sm text-slate-400'
-                      : 'w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-600 transition-colors hover:bg-surface hover:text-ink'
+                      ? 'flex w-full cursor-default items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-slate-400'
+                      : 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-slate-600 transition-colors hover:bg-surface hover:text-ink'
                 }
               >
+                <NavIcon icon={item.key} />
                 {item.label}
               </button>
             )
@@ -100,7 +165,9 @@ export default function App(): React.JSX.Element {
       </aside>
 
       <main className="flex-1 overflow-auto">
-        {page === 'jobs' && <Jobs onOpenJob={openJob} />}
+        {page === 'jobs' && (
+          <Jobs onOpenJob={openJob} onGoSources={() => setPage('sources')} />
+        )}
         {page === 'jobDetail' && selectedJobId !== null && (
           <JobDetail
             jobId={selectedJobId}

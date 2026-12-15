@@ -7,7 +7,6 @@ import JobCard from '../components/JobCard'
 import {
   EmptyState,
   ErrorState,
-  LoadingState,
   NoResultsState,
   OfflineBanner,
   SuccessState
@@ -40,9 +39,10 @@ const labelClass = 'block text-xs font-medium text-slate-600'
 
 export interface JobsProps {
   onOpenJob?: (jobId: number) => void
+  onGoSources?: () => void
 }
 
-export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
+export default function Jobs({ onOpenJob, onGoSources }: JobsProps = {}): React.JSX.Element {
   const jobs = useJobsStore((state) => state.jobs)
   const resumes = useJobsStore((state) => state.resumes)
   const filter = useJobsStore((state) => state.filter)
@@ -66,6 +66,21 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
   useEffect(() => {
     void load()
   }, [load])
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent): void {
+      if (event.key !== '/') return
+      const target = event.target as HTMLElement | null
+      const tag = target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return
+      }
+      event.preventDefault()
+      document.getElementById('job-search')?.focus()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   useEffect(() => {
     if (skipFirstDebounce.current) {
@@ -145,7 +160,7 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
         )}
       </div>
 
-      <div className="grid gap-4 rounded-xl border border-line bg-white p-4 shadow-card md:grid-cols-2 xl:grid-cols-4">
+      <div className="sticky top-4 z-10 grid gap-4 rounded-2xl border border-line bg-white p-4 shadow-card md:grid-cols-2 xl:grid-cols-4">
         <label className="block text-sm" htmlFor="job-search">
           <span className={`${labelClass} mb-1`}>Search jobs</span>
           <input
@@ -156,6 +171,9 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
             placeholder="Title, company, keyword…"
             className={inputClass}
           />
+          <span className="mt-1 block text-[11px] text-slate-400">
+            Press / to focus search
+          </span>
         </label>
 
         <label className="block text-sm" htmlFor="job-location">
@@ -258,7 +276,22 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
       )}
 
       {loading && jobs.length === 0 && !error ? (
-        <LoadingState label="Loading jobs…" />
+        <div role="status" aria-label="Loading jobs" className="space-y-4">
+          {[0, 1, 2].map((index) => (
+            <div
+              key={index}
+              className="animate-pulse rounded-2xl border border-line bg-white p-5 shadow-card"
+            >
+              <div className="h-4 w-1/3 rounded bg-slate-200" />
+              <div className="mt-3 h-3 w-1/2 rounded bg-slate-100" />
+              <div className="mt-4 flex gap-2">
+                <div className="h-6 w-20 rounded-full bg-slate-100" />
+                <div className="h-6 w-28 rounded-full bg-slate-100" />
+              </div>
+            </div>
+          ))}
+          <span className="sr-only">Loading jobs…</span>
+        </div>
       ) : jobs.length === 0 && !error ? (
         hasActiveFilters ? (
           <NoResultsState
@@ -270,15 +303,22 @@ export default function Jobs({ onOpenJob }: JobsProps = {}): React.JSX.Element {
           <EmptyState
             title="No jobs yet — add a source"
             description="Jobs you discover from your sources will appear here, ranked by resume match."
+            actionLabel={onGoSources ? 'Add a source' : undefined}
+            onAction={onGoSources}
           />
         )
       ) : (
         <>
-          {notice && <SuccessState message={notice} />}
+          {notice && (
+            <SuccessState message={notice} onDismiss={() => setNotice(null)} />
+          )}
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-slate-500" role="status">
-              {jobs.length} {jobs.length === 1 ? 'job' : 'jobs'}
-            </p>
+            <div className="flex items-baseline gap-2">
+              <p className="text-sm text-slate-500 tabular-nums" role="status">
+                {jobs.length} {jobs.length === 1 ? 'job' : 'jobs'}
+              </p>
+              <span className="text-xs text-slate-400">Best match first</span>
+            </div>
             <button
               type="button"
               disabled={jobs.length === 0}

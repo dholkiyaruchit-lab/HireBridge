@@ -54,8 +54,8 @@ export default function JobCard({
           }
           className={
             job.matchScore === null
-              ? 'shrink-0 rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-slate-400'
-              : 'shrink-0 rounded-full bg-accent px-3 py-1 text-sm font-semibold text-white'
+              ? 'shrink-0 rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-slate-400 tabular-nums'
+              : 'shrink-0 rounded-full bg-accent px-3 py-1.5 text-sm font-bold text-white shadow-sm tabular-nums'
           }
         >
           {job.matchScore === null ? '—' : `${job.matchScore}% match`}

@@ -97,6 +97,15 @@ export default function JobDetail({
     }
   }, [jobId])
 
+  async function copyEmail(email: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(email)
+      setNotice(`Copied ${email}`)
+    } catch {
+      setError('Could not copy the email address.')
+    }
+  }
+
   async function findContacts(): Promise<void> {
     if (!job) return
     setFindingContacts(true)
@@ -401,6 +410,14 @@ export default function JobDetail({
             {contacts.map((contact) => (
               <li key={contact.id} className="text-sm text-slate-700">
                 <span className="font-medium text-ink">{contact.email}</span>
+                <button
+                  type="button"
+                  aria-label={`Copy ${contact.email}`}
+                  onClick={() => void copyEmail(contact.email)}
+                  className="ml-2 rounded-md border border-line px-2 py-0.5 text-xs font-medium text-slate-600 hover:border-accent hover:text-accent"
+                >
+                  Copy
+                </button>
                 {contact.name ? ` · ${contact.name}` : ''}
                 {contact.role ? ` · ${contact.role}` : ''}
                 <span className="text-slate-400">

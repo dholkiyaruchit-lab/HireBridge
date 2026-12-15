@@ -46,7 +46,7 @@ export default function AtsScore({
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-3xl font-semibold text-ink">{result.score}/100</p>
+          <p className="text-4xl font-bold tracking-tight text-[#115e59] tabular-nums">{result.score}/100</p>
           <p className="mt-1 text-sm text-slate-600">
             Detected: {result.profileLabel}
           </p>

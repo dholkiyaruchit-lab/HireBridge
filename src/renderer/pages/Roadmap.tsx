@@ -343,7 +343,7 @@ export default function Roadmap(): React.JSX.Element {
         <div className="space-y-5">
           <div className="rounded-xl border border-line bg-white p-6 shadow-card">
             <h2 className="text-lg font-semibold text-ink">{roadmap.title}</h2>
-            <p role="status" className="mt-2 text-sm text-slate-600">
+            <p role="status" className="mt-2 text-sm text-slate-600 tabular-nums">
               {doneCount}/{totalCount} topics done ({percent}%)
             </p>
             <div

@@ -184,6 +184,28 @@ describe('jobs board', () => {
     ).toBeInTheDocument()
   })
 
+  test('empty state action navigates to sources and / focuses search', async () => {
+    const user = userEvent.setup()
+    const onGoSources = vi.fn()
+    installApi()
+
+    render(<Jobs onGoSources={onGoSources} />)
+
+    await user.click(await screen.findByRole('button', { name: /add a source/i }))
+    expect(onGoSources).toHaveBeenCalledTimes(1)
+  })
+
+  test('pressing / focuses the job search box', async () => {
+    installApi({ 'jobs:query': () => [makeJob()] })
+
+    render(<Jobs />)
+    await screen.findByText('React Intern')
+
+    fireEvent.keyDown(document.body, { key: '/' })
+
+    expect(screen.getByLabelText(/search jobs/i)).toHaveFocus()
+  })
+
   test('save and hide buttons call IPC and update the board', async () => {
     const user = userEvent.setup()
     const api = installApi({ 'jobs:query': () => [makeJob()] })

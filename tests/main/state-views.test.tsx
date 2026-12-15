@@ -85,6 +85,13 @@ describe('state views', () => {
     expect(screen.getByRole('status')).toHaveTextContent('msg-1')
   })
 
+  test('success state can be dismissed', () => {
+    const onDismiss = vi.fn()
+    render(<SuccessState message="Job saved." onDismiss={onDismiss} />)
+    fireEvent.click(screen.getByRole('button', { name: /dismiss/i }))
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+  })
+
   test('offline banner appears only when the browser is offline', () => {
     Object.defineProperty(window.navigator, 'onLine', {
       configurable: true,

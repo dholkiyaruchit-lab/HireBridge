@@ -253,14 +253,30 @@ export function OfflineBanner(): React.JSX.Element | null {
   )
 }
 
-export function SuccessState({ message }: { message: string }): React.JSX.Element {
+export function SuccessState({
+  message,
+  onDismiss
+}: {
+  message: string
+  onDismiss?: () => void
+}): React.JSX.Element {
   return (
     <div
       role="status"
       className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 shadow-card"
     >
       <SymbolBadge symbol="✓" tone="border-emerald-200 bg-white text-emerald-700" />
-      <p className="text-sm text-emerald-900">{message}</p>
+      <p className="flex-1 text-sm text-emerald-900">{message}</p>
+      {onDismiss && (
+        <button
+          type="button"
+          aria-label="Dismiss"
+          onClick={onDismiss}
+          className="shrink-0 rounded-md px-2 py-1 text-sm font-medium text-emerald-800 hover:bg-emerald-100"
+        >
+          ×
+        </button>
+      )}
     </div>
   )
 }

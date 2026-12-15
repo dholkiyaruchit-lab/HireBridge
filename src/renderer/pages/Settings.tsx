@@ -418,6 +418,12 @@ export default function Settings(): React.JSX.Element {
               onChange={(event) => setProfile({ ...profile, email: event.target.value })}
               className={inputClass}
             />
+            {profile.email.trim() &&
+              !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(profile.email.trim()) && (
+                <span className="mt-1 block text-xs text-amber-800">
+                  Enter a valid email address.
+                </span>
+              )}
           </label>
           <label className="block text-sm" htmlFor="profile-phone">
             <span className={`${labelClass} mb-1`}>Phone</span>
@@ -553,6 +559,12 @@ export default function Settings(): React.JSX.Element {
             onChange={(event) => setGmailUser(event.target.value)}
             className={inputClass}
           />
+          {gmailUser.trim() &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(gmailUser.trim()) && (
+              <span className="mt-1 block text-xs text-amber-800">
+                Enter a valid Gmail address.
+              </span>
+            )}
         </label>
         <label className="block text-sm" htmlFor="gmail-app-password">
           <span className={`${labelClass} mb-1`}>App Password</span>

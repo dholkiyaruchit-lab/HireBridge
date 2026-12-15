@@ -212,6 +212,28 @@ describe('job detail walk-in and unknown routes', () => {
 })
 
 describe('job detail manual actions', () => {
+  test('copy email button copies the contact and confirms', async () => {
+    const user = userEvent.setup()
+    const writeText = vi.fn(async () => undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText }
+    })
+    installApi(makeJob({ applyMethod: 'email', applyUrl: null }), {
+      'contacts:list': () => [makeContact()]
+    })
+
+    render(<JobDetail jobId={1} />)
+    await screen.findByRole('heading', { name: 'Frontend Developer' })
+
+    await user.click(
+      screen.getByRole('button', { name: /copy hr@acme\.example/i })
+    )
+
+    expect(writeText).toHaveBeenCalledWith('hr@acme.example')
+    expect(await screen.findByText(/copied hr@acme\.example/i)).toBeInTheDocument()
+  })
+
   test('find contacts button runs discovery and shows results', async () => {
     const user = userEvent.setup()
     const api = installApi(makeJob({ applyMethod: 'email', applyUrl: null }), {
