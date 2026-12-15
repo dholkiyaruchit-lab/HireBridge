@@ -227,6 +227,48 @@ describe('ATS report UI', () => {
     )
   })
 
+  test('enabled AI suggestions button generates a learning plan for missing keywords', async () => {
+    const user = userEvent.setup()
+    const learningCalls: Payload[] = []
+    installApi({
+      hasAiKey: true,
+      atsResult: () => makeResult()
+    })
+    // Wrap invoke to capture learning-plan calls through the shared harness.
+    const originalInvoke = window.api.invoke
+    window.api = {
+      invoke: (async (channel: string, payload?: unknown) => {
+        if (channel === 'ai:learningPlan') {
+          learningCalls.push((payload ?? {}) as Payload)
+          return {
+            steps: [
+              {
+                skill: 'docker',
+                action: 'Containerize your dashboard with Docker.',
+                practice: 'Run it locally with docker compose.'
+              }
+            ]
+          }
+        }
+        return originalInvoke(channel, payload)
+      }) as Window['api']['invoke']
+    }
+
+    render(<Ats />)
+    await user.type(screen.getByLabelText(/job description/i), 'React Docker role')
+    await user.click(screen.getByRole('button', { name: /analyze/i }))
+    expect(await screen.findByText('82/100')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /ai suggestions/i }))
+
+    expect(await screen.findByText(/containerize your dashboard/i)).toBeInTheDocument()
+    expect(learningCalls[0]).toMatchObject({
+      missingKeywords: ['docker'],
+      resumeId: 1
+    })
+    expect(String(learningCalls[0]?.jdText)).toContain('React Docker role')
+  })
+
   test('AI suggestions button is enabled when an AI key exists', async () => {
     const user = userEvent.setup()
     installApi({ hasAiKey: true })

@@ -168,6 +168,12 @@ export const projectIdeaSchema = z.object({
   resumeBullets: z.array(z.string())
 })
 
+export const learningStepSchema = z.object({
+  skill: z.string(),
+  action: z.string(),
+  practice: z.string()
+})
+
 const runRequestSchema = z.object({ savedSearchId: z.number().int() }).strict()
 
 export const ipcContracts = {
@@ -237,6 +243,17 @@ export const ipcContracts = {
   'ai:test': {
     request: z.object({ provider: aiProviderSchema, model: z.string().min(1) }).strict(),
     response: z.object({ ok: z.boolean(), message: z.string() })
+  },
+  'ai:learningPlan': {
+    request: z
+      .object({
+        jdText: z.string().optional(),
+        jobId: z.number().int().optional(),
+        resumeId: z.number().int().optional(),
+        missingKeywords: z.array(z.string()).optional()
+      })
+      .strict(),
+    response: z.object({ steps: z.array(learningStepSchema) })
   },
 
   'jobs:query': {
@@ -453,3 +470,4 @@ export type JobSourceInfo = z.infer<typeof sourceSchema>
 export type SavedSearch = z.infer<typeof savedSearchSchema>
 export type RunResult = z.infer<typeof runResultSchema>
 export type ProjectIdea = z.infer<typeof projectIdeaSchema>
+export type LearningStep = z.infer<typeof learningStepSchema>

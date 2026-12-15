@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { AtsResult, Job, Resume } from '../../shared/ipc'
+import type { AtsResult, Job, LearningStep, Resume } from '../../shared/ipc'
 import { invoke } from '../lib/ipc'
 import AtsScore from '../components/AtsScore'
 import ProjectIdeas from '../components/ProjectIdeas'
@@ -49,6 +49,8 @@ export default function Ats(): React.JSX.Element {
   const [aiProvider, setAiProvider] = useState('')
   const [hasAiKey, setHasAiKey] = useState(false)
   const [aiNotice, setAiNotice] = useState<string | null>(null)
+  const [aiPlan, setAiPlan] = useState<LearningStep[] | null>(null)
+  const [aiBusy, setAiBusy] = useState(false)
 
   const aiEnabled = aiProvider === 'ollama' || aiProvider === 'opencode' || hasAiKey
 
@@ -105,9 +107,30 @@ export default function Ats(): React.JSX.Element {
     }
   }
 
+  async function generateAiPlan(): Promise<void> {
+    if (!result || !aiEnabled) return
+    setAiBusy(true)
+    setError(null)
+    setAiNotice(null)
+    try {
+      const plan = await invoke('ai:learningPlan', {
+        ...(mode === 'paste' && jdText.trim() ? { jdText: jdText.trim() } : {}),
+        ...(mode === 'job' && selectedJobId !== null ? { jobId: selectedJobId } : {}),
+        ...(selectedResumeId !== null ? { resumeId: selectedResumeId } : {}),
+        missingKeywords: result.missingKeywords
+      })
+      setAiPlan(plan.steps)
+    } catch (planError) {
+      setError(errorMessage(planError))
+    } finally {
+      setAiBusy(false)
+    }
+  }
+
   async function analyze(): Promise<void> {
     setError(null)
     setAiNotice(null)
+    setAiPlan(null)
     const profile = profileOverride || undefined
 
     if (mode === 'paste' && !jdText.trim()) {
@@ -382,15 +405,13 @@ export default function Ats(): React.JSX.Element {
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                disabled={!aiEnabled}
-                onClick={() =>
-                  setAiNotice(
-                    'AI suggestions are optional extras. They never change the deterministic score above.'
-                  )
+                disabled={!aiEnabled || aiBusy}
+                onClick={() => void generateAiPlan()}
+                className={
+                  aiEnabled ? secondaryButtonClass : `${secondaryButtonClass} opacity-60`
                 }
-                className={aiEnabled ? secondaryButtonClass : `${secondaryButtonClass} opacity-60`}
               >
-                AI suggestions
+                {aiBusy ? 'Generating plan…' : 'AI suggestions'}
               </button>
               {!aiEnabled && (
                 <p className="text-sm text-slate-500">
@@ -403,6 +424,30 @@ export default function Ats(): React.JSX.Element {
               <p role="status" className="mt-3 text-sm text-slate-600">
                 {aiNotice}
               </p>
+            )}
+            {aiPlan && (
+              <div className="mt-4">
+                <h3 className="text-sm font-semibold text-ink">
+                  AI learning plan for your missing keywords
+                </h3>
+                <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm text-slate-700">
+                  {aiPlan.map((step, index) => (
+                    <li key={`${step.skill}-${index}`}>
+                      <span className="font-medium text-ink">{step.skill}:</span>{' '}
+                      {step.action}
+                      {step.practice && (
+                        <span className="block text-xs text-slate-500">
+                          Practice: {step.practice}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-2 text-xs text-slate-400">
+                  AI suggestions are optional extras. They never change the deterministic
+                  score above.
+                </p>
+              </div>
             )}
           </div>
           {mode === 'job' && selectedJobId !== null && (

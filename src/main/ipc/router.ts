@@ -11,6 +11,7 @@ import {
 import { createAIProvider, type AIProviderConfig, type AIProviderId } from '../ai/registry'
 import type { AIProvider } from '../ai/types'
 import { detectAtsProfile, scoreResume } from '../ats/engine'
+import { suggestLearningPlan } from '../ai/learningPlan'
 import { generateEmail } from '../emails/generator'
 import {
   listProjectIdeas,
@@ -513,6 +514,47 @@ export function registerRouter(
           message: error instanceof Error ? error.message : String(error)
         }
       }
+    },
+
+    'ai:learningPlan': async (payload) => {
+      const { jdText, jobId, resumeId, missingKeywords } =
+        payload as IpcRequest<'ai:learningPlan'>
+
+      let jd = jdText ?? ''
+      let jobTitle: string | undefined
+      if (jobId !== undefined) {
+        const job = db
+          .prepare('SELECT title, description FROM jobs WHERE id = ?')
+          .get(jobId) as { title: string; description: string } | undefined
+        if (!job) throw new Error(`Job not found: ${jobId}`)
+        jobTitle = job.title
+        if (!jd.trim()) jd = job.description
+      }
+      if (!jd.trim()) {
+        throw new Error('Paste a job description or choose a saved job first.')
+      }
+
+      const resume =
+        resumeId !== undefined
+          ? (() => {
+              const found = getResume(db, resumeId)
+              if (!found) throw new Error(`Resume not found: ${resumeId}`)
+              return found
+            })()
+          : getDefaultResume(db)
+      if (!resume) {
+        throw new Error('Add a resume before generating a learning plan.')
+      }
+
+      const provider = await providerForGenerate()
+      const steps = await suggestLearningPlan({
+        provider,
+        jobTitle,
+        jdText: jd,
+        resumeText: resume.text,
+        missingKeywords: missingKeywords ?? []
+      })
+      return { steps }
     },
 
     'wizard:gmailTest': async (payload) => {

@@ -434,6 +434,44 @@ describe('typed ipc router', () => {
     ).toMatchObject({ ok: false, message: expect.stringContaining('401') })
   })
 
+  test('wires ai:learningPlan with the injected provider', async () => {
+    database = openDatabase(':memory:')
+    const db = database
+    const resume = importResume(db, {
+      name: 'strong',
+      filePath: 'strong.pdf',
+      text: 'Built React dashboards.'
+    })
+    const prompts: string[] = []
+    const router = registerRouter(db, createMemorySecretStore(), {
+      aiProviderFactory: () => ({
+        id: 'fake',
+        chat: vi.fn(async (messages: Array<{ content: string }>) => {
+          prompts.push(messages.map((message) => message.content).join('\n'))
+          return JSON.stringify({
+            steps: [
+              {
+                skill: 'docker',
+                action: 'Containerize your dashboard.',
+                practice: 'Run it with docker compose.'
+              }
+            ]
+          })
+        })
+      })
+    })
+
+    const result = (await router.handle('ai:learningPlan', {
+      jdText: 'React role with Docker',
+      resumeId: resume.id,
+      missingKeywords: ['docker']
+    })) as { steps: Array<{ skill: string }> }
+
+    expect(result.steps[0]?.skill).toBe('docker')
+    expect(prompts[0]).toContain('docker')
+    expect(prompts[0]).toMatch(/no fabricated experience/i)
+  })
+
   test('rejects unimplemented channels cleanly', async () => {
     const { router } = makeRouter()
     await expect(router.handle('contacts:find', { jobId: 1 })).rejects.toMatchObject({
