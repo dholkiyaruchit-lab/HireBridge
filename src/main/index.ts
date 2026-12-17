@@ -120,9 +120,7 @@ if (!hasLock) {
 
     // Start the local OpenCode server in the background when it is installed
     // but not running, so AI features can detect and use it automatically.
-    void ensureOpenCodeServer({
-      password: (await secrets.get('ai.apiKey')) ?? undefined
-    })
+    void ensureOpenCodeServer()
       .then((result) => {
         opencodeChild = result.child
         if (result.detection.detected) {

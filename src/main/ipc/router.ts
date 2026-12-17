@@ -206,10 +206,9 @@ export function registerRouter(
     ) {
       return opencodeProbeCache.result
     }
-    const result = await detectOpenCode({
-      baseUrl,
-      apiKey: (await secrets.get('ai.apiKey')) ?? undefined
-    })
+    // Use only the OpenCode server password (env/set by auto-start). Never send
+    // the cloud provider API key as the server password.
+    const result = await detectOpenCode({ baseUrl })
     opencodeProbeCache = { at: now, key, result }
     return result
   }
